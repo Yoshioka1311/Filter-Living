@@ -1,0 +1,544 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Living Filter · แบบจำลองระบบบำบัดน้ำ</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;color:#123636;font:16px "Leelawadee UI",Tahoma,sans-serif}body{background:radial-gradient(ellipse at 50% 15%,#fff 0,#f7faf9 60%,#e8f0ef 100%);display:flex;flex-direction:column}header,footer{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3;gap:12px}header{padding:2vh 3.1vw;border-bottom:1px solid #c4d7d5}h1,h2,p{margin:0}h1{font:700 clamp(20px,2vw,43px) "Segoe UI",sans-serif;letter-spacing:-.04em;color:#053e3c;display:flex;align-items:center;gap:.5em;white-space:nowrap}h1 svg{width:1.21em;height:1.21em}button{border:none;cursor:pointer;background:none;color:#274e4d;font:600 clamp(13px,1.04vw,24px) "Leelawadee UI",sans-serif;padding:.56em 1.02em;border-radius:7px;white-space:nowrap}button:hover{background:#cde9df}button.on,button[aria-pressed=true]{background:#056759;color:white}nav,#tools{display:flex;gap:.4em;align-items:center}main{position:relative;min-height:0;flex:1}#scene,#overlay{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}#scene{cursor:grab;filter:drop-shadow(0 10px 10px #112f3a1c)}#scene:active{cursor:grabbing}#overlay,#intro,#note{pointer-events:none}#intro{position:absolute;left:3.2vw;top:2.4vh}h2{font-size:clamp(24px,2.12vw,57px);letter-spacing:-.027em;line-height:1.4}#desc{color:#46645f;font-size:clamp(14px,1.08vw,28px);margin-top:.33em}#page{color:#168075;font:700 .65em 'Segoe UI',sans-serif;letter-spacing:.055em;margin-right:1em;vertical-align:.1em}#note{position:absolute;left:3.2vw;bottom:1.5vh;right:3.2vw;display:flex;justify-content:space-between;font-size:clamp(12px,.99vw,25px);color:#46645f}footer{padding:1.7vh 3.2vw;background:#fcfefd;border-top:1px solid #c4d7d5}#tools button{border:1px solid #b7cccc}#tools button[aria-pressed=true]{border-color:#056759}#zoom{display:flex;align-items:center}#zoom button{font-size:clamp(18px,1.5vw,32px);padding:.15em .75em;background:#edf5f2;margin-left:.3em}#tip{font-size:clamp(12px,.92vw,22px);color:#526762}#tag{font:600 clamp(14px,1vw,28px) 'Segoe UI';letter-spacing:.13em;color:#0d655e;display:none}
+.sheet nav,.sheet footer,.sheet #tip{display:none}.sheet #tag{display:block}.sheet #note{bottom:3vh;border-top:1px solid #bacecb;padding-top:1.5vh}.sheet header{padding:2vh 3.2vw}.sheet #desc{font-size:1.26vw}.sheet #note{font-size:1.09vw}.sheet h2{font-size:2.36vw}.sheet h1{font-size:2.35vw}
+@media(max-width:1020px){#tip{display:none}button{padding:.54em .54em}nav,#tools{gap:3px}}
+@media(max-width:805px){header{padding:10px 12px;gap:8px;flex-wrap:wrap}nav{width:100%;overflow:auto;padding-bottom:1px;justify-content:space-between}#intro{top:12px}nav button{font-size:12.5px;padding:7px 6px}#desc{max-width:90vw;font-size:13px}h2{font-size:21px}footer{padding:8px 10px;flex-wrap:wrap;justify-content:center;gap:6px}#tools{overflow:auto;max-width:100%}#tools button{padding:.45em .44em}#note{font-size:11px;gap:8px;align-items:end}#note span:last-child{text-align:right;max-width:40%}#zoom button{font-size:16px}}
+#routing{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #c9dfdb;background:#edf6f2;padding:1.12vh 2.7vw;gap:12px}
+#choices{display:flex;align-items:center;gap:5px}#choices strong{font-size:clamp(12px,1vw,20px);margin-right:.6em;white-space:nowrap}#choices button{background:white;border:1px solid #c9ded9}#choices .on{color:white;background:#355a64}#choices [data-mode="1"].on{background:#13815f}#choices [data-mode="2"].on,#choices [data-mode="3"].on{background:#b44b18}#state{font-weight:600;font-size:clamp(12px,1.07vw,21px)}#download{background:#133e3a;color:white}nav button{font-size:clamp(13px,1vw,21px);padding:.59em .86em}#note{gap:15px;align-items:end}#note span:last-child{white-space:nowrap}#legend{max-width:77%}#labels{display:inline}#scene{filter:drop-shadow(0 7px 9px #112f3a17)}#intro{top:1.85vh}#tag{display:none}.sheet #tag{display:block}.sheet #routing{display:none}.sheet #intro{top:2vh}.sheet #legend{max-width:74%}#overlay .pulse{stroke-dasharray:3 12;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-30}}#overlay .pause{animation-play-state:paused}button:focus-visible{outline:3px solid #d48827}#tools{max-width:100%}#note span:last-child{font-size:.93em}
+@media (max-width:1230px){nav{gap:1px}nav button{padding:.51em .54em}#routing{flex-wrap:wrap;justify-content:center;gap:6px 2vw}#choices button{font-size:13px}#state{font-size:13px}#tip{display:none}}
+@media (max-width:1040px){header{flex-wrap:wrap;justify-content:center;padding:9px 11px;gap:4px}nav{width:100%;justify-content:space-between}#routing{padding:6px 12px}footer{padding:8px 13px}#choices{gap:3px}}
+@media (max-width:760px){header{justify-content:start;padding:8px 10px;gap:7px}nav{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;gap:3px}nav button{font-size:12px;background:#e5efed;padding:.39em .15em}#intro{top:8px}#desc{font-size:12px;line-height:1.38;margin-top:3px}h2{font-size:19px}#download{position:absolute;top:7px;right:10px;z-index:6;font-size:12px}#choices strong{display:none}#choices button{font-size:12px;padding:.41em .68em}#tools button{padding:.41em .48em;font-size:12px}#tools{overflow:auto}footer{justify-content:center;gap:5px;flex-wrap:wrap;padding:5px}#state{font-size:12px;text-align:center}#note{font-size:11px;bottom:5px}#note span:last-child{display:none}#legend{max-width:99%}#zoom button{font-size:16px}#routing{padding:6px}#page{margin-right:.51em}#tools{gap:3px}#choices{overflow:auto;max-width:100%}}
+@media(max-height:600px){#desc,#note,#tip{display:none}#intro h2{font-size:17px}header,footer,#routing{padding:4px 8px}h1{font-size:16px}nav button,#tools button,#choices button{font-size:11px;padding:3px 7px}#intro{top:4px}#download{font-size:10px}}
+@media (prefers-reduced-motion:reduce){#overlay .pulse{animation:none}}</style></head><body>
+<header><h1><svg viewBox="0 0 48 48"><path d="M20 42Q-4 36 4 10Q25 13 25 37L11 20Z" fill="#259b78"/><path d="M23 25Q21 5 44 2Q48 29 27 31L39 10Z" fill="#075f55"/><path d="M28 36L34 45" stroke="#075f55" stroke-width="3"/></svg>Living Filter</h1><nav></nav><div id="tag">WATER TREATMENT   /   03</div></header>
+<main><canvas id="scene"></canvas><svg id="overlay" xmlns="http://www.w3.org/2000/svg"></svg><div id="intro"><h2><span id="page"></span><span id="heading"></span></h2><p id="desc"></p></div><div id="note"><span id="legend"></span><span>แบบจำลอง • ไม่ระบุมาตราส่วน</span></div></main>
+<div id="routing"><div id="choices" role="group" aria-label="จำลองผลการตรวจ"><strong>จำลองผลตรวจ</strong><button data-mode="0">รอตรวจ</button><button data-mode="1">ผ่านเกณฑ์</button><button data-mode="2">ไม่ผ่านเกณฑ์</button><button data-mode="3">สูบกลับ</button></div><div id="state" aria-live="polite"></div><button id="download">↓  โมเดล GLB</button></div><footer><div id="tools"><button id="flows">ทางไหล</button><button id="lid">ยกฝา</button><button id="cut">เปิดผนัง</button><button id="liquid">น้ำในถัง</button><button id="wire">สายไฟ</button><button id="labels">ป้ายกำกับ</button></div><span id="tip">ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม</span><div id="zoom"><button id="minus" aria-label="ซูมออก">−</button><button id="reset" style="font-size:15px">คืนมุม</button><button id="plus" aria-label="ซูมเข้า">+</button></div></footer>
+<script id="model">'use strict';
+const PI=Math.PI, sin=Math.sin,cos=Math.cos, add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.max(.0000001,Math.hypot(...a))),X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+const mats={steel:['c0ced7',1],trim:['ebf2f6',1],dull:['90a6b4',1],gun:['43576b',.65],rubber:['182939',0],case:['f4fafb',.22],seal:['136c71',.26],copper:['ef874e',.8],oil:['ffb626',.3,.84],honey:['ffaf13',.35],fill:['4fc5e7',.1,.26],surface:['4ec9e6',.1,.4],sludge:['805339',0],orange:['f79438',.1],food:['769846',0],water:['168dbb',.1],signal:['08ada7',.2],power:['ee6b30',.1],return:['00a783',.28],pump:['1d6176',.52],stop:['d14435',.35],shadow:['30576a',0,.11]};
+let meshes=[],group='',map={};
+function g(s){group=s}
+function tri(m,a,b,c,n,j,k){
+ if(!n)n=unit(cross(sub(b,a),sub(c,a)));j=j||n;k=k||n;
+ if(dot(cross(sub(b,a),sub(c,a)),n)<0){let q=b;b=c;c=q;q=j;j=k;k=q}
+ const key=group+'/'+m;let f=map[key];if(!f){f=map[key]={name:group,m,mat:mats[m],v:[]};meshes.push(f)}
+ f.v.push(...a,...n,...b,...j,...c,...k)
+}
+function quad(m,a,b,c,d,n){tri(m,a,b,c,n);tri(m,a,c,d,n)}
+function box(m,x,y,z,w,h,d,axes=[X,Y,Z]){
+ let O=[x,y,z],u=axes.map((a,k)=>mul(a,[w,h,d][k]*.5));
+ for(let i=0;i<3;i++)for(let s of [-1,1]){
+ let o=add(O,mul(u[i],s)),a=u[(i+1)%3],b=u[(i+2)%3];
+ quad(m,sub(sub(o,a),b),add(sub(o,b),a),add(add(o,a),b),add(sub(o,a),b),mul(axes[i],s))}
+}
+function rod(m,A,B,r,N=20,r2=r){
+ const dir=unit(sub(B,A)),u=unit(cross(dir,Math.abs(dir[1])<.96?Y:X)),v=cross(dir,u),circ=t=>add(mul(u,cos(t)),mul(v,sin(t)));
+ for(let i=0;i<N;i++){let n=circ(2*PI*i/N),q=circ(2*PI*(i+1)/N),a=add(A,mul(n,r)),b=add(A,mul(q,r)),c=add(B,mul(q,r2)),d=add(B,mul(n,r2));
+ tri(m,a,b,c,n,q,q);tri(m,a,c,d,n,q,n);tri(m,A,b,a,mul(dir,-1));tri(m,B,d,c,dir)}
+}
+function cyl(m,x,y,z,r,len,axis=Y,N=24){let A=[x,y,z],a=mul(axis,len/2);rod(m,sub(A,a),add(A,a),r,N)}
+function path(m,pts,r,n=12){for(let i=1;i<pts.length;i++)rod(m,pts[i-1],pts[i],r,n)}
+function arc(f,n=16){return Array.from({length:n+1},(_,i)=>f(i/n))}
+function hose(m,pts,r=.037,k=.15,n=12){
+ let a=[pts[0]];for(let i=1;i<pts.length-1;i++){
+ let p=pts[i],l=sub(pts[i-1],p),r1=sub(pts[i+1],p),s=Math.min(k,Math.hypot(...l)*.48,Math.hypot(...r1)*.48),u=mul(unit(l),s),v=mul(unit(r1),s);
+ a.push(...arc(t=>add(p,add(mul(u,(1-t)**2),mul(v,t*t))),6))}
+ a.push(pts[pts.length-1]);path(m,a,r,n)
+}
+function arrow(m,a,b,r=.035){let d=unit(sub(b,a)),o=sub(b,mul(d,r*6));rod(m,a,o,r,12);rod(m,o,b,r*2.75,16,.001)}
+function bar(m,A,B,w,h){let d=unit(sub(B,A)),v=unit(cross(d,X)),z=cross(X,v);box(m,...mul(add(A,B),.5),w,h,Math.hypot(...sub(B,A)),[X,v,z])}
+const sides=[-1,1];
+g('01 Base and shell');
+box('dull',0,.44,0,10.2,.22,5.72);box('trim',0,.57,0,9.98,.06,5.47);
+for(let s of sides){
+ box('steel',s*5.025,2.64,0,.15,4.27,5.64);
+ box('trim',s*5.035,4.8,0,.26,.14,5.84);
+ box('trim',0,4.8,2.82*s,10.3,.14,.23);
+ box('steel',0,.55,2.82*s,10.25,.22,.18);
+ for(let q of sides){
+ let x=s*4.56,z=q*2.38;
+ cyl('gun',x,.05,z,.29,.1);cyl('steel',x,.215,z,.18,.28);cyl('trim',x,.295,z,.27,.09);box('trim',s*5.02,2.66,2.78*q,.18,4.26,.2);
+ cyl('gun',s*4.99,4.887,2.78*q,.065,.04,Y,6);
+ }}
+box('steel',0,2.66,-2.78,10.05,4.18,.14);
+g('02 Front panel');box('steel',0,2.66,2.78,9.97,4.18,.14);
+g('03 Underflow baffle');box('steel',1.42,3.255,0,.105,2.95,5.48);box('trim',1.42,1.79,0,.135,.085,5.47);box('gun',1.42,4.85,0,.24,.09,5.79);
+g('04 Water');
+box('fill',-1.78,2.01,0,6.29,2.74,5.38);box('fill',3.21,2.124,0,3.45,2.97,5.38);box('fill',1.42,1.191,0,.135,1.09,5.38);box('surface',3.21,3.613,0,3.45,.025,5.36);
+g('05 Surface grease');box('oil',-1.78,3.515,0,6.29,.27,5.36);
+g('06 Sediment');box('sludge',0,.696,0,9.84,.18,5.35);
+let seed=534;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+for(let i=0;i<230;i++)cyl('sludge',rand()*9.54-4.77,.8,rand()*5.03-2.51,.03+.12*rand(),.04+.09*rand(),Y,6);
+g('07 Water path');
+for(let [a,b] of [[[-3.7,3.05,1.3],[-3.2,2,1.3]],[[-3.15,1.97,1.3],[-2.6,1.33,1.3]],[[-2.36,1.31,1.3],[-.3,1.31,1.3]],[[-.17,1.31,1.3],[1.98,1.31,1.3]],[[2.08,1.31,1.3],[3.53,1.82,1.3]]])arrow('water',a,b,.057);
+g('08 Inlet and sampling tap');
+hose('steel',[[-6.92,5.76,.65],[-3.66,5.76,.65],[-3.66,5.03,.65]],.215,.52,28);
+cyl('rubber',-6.928,5.76,.65,.163,.02,X);
+for(let x of [-6.8,-5.48,-5.34])cyl('dull',x,5.76,.65,.27,.099,X);
+cyl('dull',-3.66,5.08,.65,.24,.13);
+hose('gun',[[-5.83,5.71,.65],[-5.83,5.71,1.4],[-5.83,5.41,1.4]],.076);
+box('seal',-5.83,5.86,1.17,.42,.06,.12);
+arrow('water',[-6.73,5.77,.9],[-5.96,5.77,.9],.04);
+g('09 Removable strainer');
+for(let s of sides){
+ const x=-3.59+1.105*s,z=1.49*s;
+ box('trim',x,4.85,0,.1,.12,5.75);box('trim',-3.59,4.85,z,2.33,.1,.11);
+ box('gun',x,3.44,0,.09,.09,3.03);box('gun',-3.59,3.44,z,2.24,.1,.09);
+ for(let i=0;i<=15;i++)box('steel',-4.69+i*.147,4.145,z,.054,1.37,.04);
+ for(let i=0;i<=19;i++)box('steel',x,4.145,-1.48+i*.156,.05,1.39,.055);
+ for(let i=1;i<9;i++){box('steel',-3.59,3.43+i*.154,z,2.25,.055,.05);box('steel',x,3.43+i*.154,0,.055,.055,2.98)}
+ hose('trim',[[-4.03,4.88,z],[-4.03,5.25,z],[-3.14,5.25,z],[-3.14,4.88,z]],.052);
+}
+for(let i=0;i<15;i++)box('steel',-4.64+i*.149,3.44,0,.08,.07,2.97);
+for(let i=0;i<116;i++)cyl(['food','sludge','orange'][i%3],-4.5+rand()*1.82,3.57+rand()*.38,rand()*2.52-1.26,.09+rand()*.14,.11+.07*rand(),unit([rand()-.5,1,rand()-.5]),7);
+g('10 Top entry heater');
+const hx=-1.78,hz=2.17;
+box('steel',hx,4.96,2.37,1.08,.13,1.21);box('dull',hx,4.675,2.96,1.08,.62,.12);
+for(let i of sides){cyl('gun',hx+.34*i,4.59,3.055,.09,.15,Z,6);
+ cyl('rubber',hx+.27*i,4.83,hz,.108,.16);
+ cyl('copper',hx+.27*i,3.32,hz,.081,3.08);}
+path('copper',arc(t=>[hx+.27*cos(PI*t),1.78-.27*sin(PI*t),hz],22),.082,18);
+box('gun',hx,5.305,hz,.95,.57,.7);box('rubber',hx,5.595,hz,.99,.09,.74);
+box('power',hx,5.31,hz+.36,.46,.15,.027);cyl('gun',hx,5.73,hz,.11,.21);
+for(let s of sides)for(let t of sides)cyl('trim',hx+s*.38,5.655,hz+t*.28,.039,.03,Y,6);
+g('11 Non-contact level sensor');
+box('steel',4.22,4.98,-1.27,1.96,.12,.62);box('steel',5.16,4.66,-1.27,.14,.61,.62);
+cyl('gun',3.52,4.93,-1.27,.226,.58);cyl('signal',3.52,4.76,-1.27,.268,.27);cyl('rubber',3.52,4.59,-1.27,.214,.09);
+cyl('trim',3.52,5.09,-1.27,.29,.1,Y,6);cyl('gun',3.52,5.29,-1.27,.1,.17);
+for(let i=0;i<3;i++)path('signal',arc(t=>[3.52+(.16+i*.08)*cos(t*PI*2),4.39-.245*i,-1.27+(.16+i*.08)*sin(t*PI*2)],28),.016,6);
+g('12 Water outlet');
+hose('steel',[[3.63,2.07,1.3],[3.63,3.63,1.3],[6.51,3.63,1.3]],.235,.61,28);
+cyl('gun',6.52,3.63,1.3,.19,.02,X);
+for(let x of [4.82,5.18,6.41])cyl('dull',x,3.63,1.3,.32,.125,X);
+cyl('gun',3.63,2.09,1.3,.29,.13);arrow('water',[5.45,3.63,1.56],[6.41,3.63,1.56],.044);
+g('13 Disc drive and support');
+const dx=-.38,dy=4.91,dz=.05;
+box('dull',.77,4.82,0,.97,.14,5.73);box('gun',.84,5.02,dz,.78,.28,.87);
+cyl('steel',.12,dy,dz,.148,1.46,X);
+cyl('gun',.97,5.42,.05,.43,1.02,X,40);
+for(let x of [.45,1.46])cyl('dull',x,5.42,.05,.47,.1,X,36);
+for(let i=0;i<14;i++){let a=PI*i/7;cyl('dull',.97,5.42+cos(a)*.437,.05+sin(a)*.437,.033,.81,X,8)}
+box('gun',.428,5.196,.05,.417,.89,.74);
+cyl('trim',.196,4.91,.05,.226,.12,X,28);
+g('14 Skimmer wheel');
+cyl('steel',dx,dy,dz,1.56,.112,X,96);cyl('trim',dx,dy,dz,1.579,.062,X,96);
+for(let s of sides){
+cyl('dull',dx+.066*s,dy,dz,.345,.075,X,40);cyl('gun',dx+.119*s,dy,dz,.21,.076,X,32);cyl('trim',dx+.178*s,dy,dz,.127,.06,X,6);
+for(let i=0;i<6;i++)cyl('trim',dx+.113*s,dy+cos(i*PI/3)*.268,dz+sin(i*PI/3)*.268,.04,.055,X,6);
+}
+path('honey',arc(t=>[dx,dy+1.57*sin(-1.08+1.51*t),dz-1.57*cos(-1.08+1.51*t)],38),.067);
+g('15 Wiper and splash guard');
+for(let s of sides){
+bar('rubber',[dx+s*.099,5.72,-1.10],[dx+s*.099,5.43,-1.558],.078,.12);
+bar('steel',[dx+s*.193,5.73,-1.10],[dx+s*.193,5.43,-1.557],.12,.196);
+bar('dull',[dx+s*.49,4.86,-2.08],[dx+s*.49,5.55,-1.86],.092,.16);
+bar('dull',[dx+s*.4,4.71,-1.55],[dx+s*.4,5.26,-1.79],.069,.542);
+}
+box('dull',dx,5.02,-2.78,1.12,.32,.22);box('trim',dx,5.385,-1.796,1.12,.11,.26);
+g('16 Rear oil gutter');
+bar('steel',[dx,5.42,-1.561],[dx,4.92,-4.78],.935,.091);
+for(let s of sides)bar('trim',[dx+s*.448,5.531,-1.561],[dx+s*.448,5.031,-4.78],.077,.258);
+bar('honey',[dx,5.493,-1.57],[dx,4.997,-4.76],.76,.048);
+hose('honey',[[dx,5.02,-4.57],[dx,4.99,-4.77],[dx,3.28,-4.77]],.071,.154,14);
+for(let i=0;i<2;i++)arrow('sludge',[dx,5.49-.19*i,-2.05-1.15*i],[dx,5.38-.19*i,-2.88-1.15*i],.036);
+g('17 Rear oil receiver');
+const cz=-4.77;
+box('steel',dx,1.575,cz,2.03,3.03,1.81);box('dull',dx,.12,cz,2.13,.19,1.934);
+box('trim',dx,3.145,cz,2.11,.16,1.91);cyl('gun',dx,3.246,cz,.56,.15);cyl('honey',dx,3.32,cz,.456,.026);
+for(let s of sides){
+hose('gun',[[dx+1*s,2.69,cz-.4],[dx+1.29*s,2.69,cz-.4],[dx+1.29*s,2.69,cz+.4],[dx+1*s,2.69,cz+.4]],.058);
+box('gun',dx+1.027*s,1.564,cz,.035,2.1,.307);box('honey',dx+1.061*s,1.19,cz,.04,1.205,.181);
+}
+box('gun',dx,1.62,cz-.933,.35,2.29,.1);box('honey',dx,1.22,cz-.998,.203,1.331,.05);
+g('18 Dry instrument enclosure LF01');
+for(let z of [-2.1,-.93]){box('dull',-5.865,2.376,z,.17,4.58,.15);box('gun',-5.86,.09,z,.92,.16,.47)}
+box('dull',-5.95,4.98,-1.54,.9,1.86,1.75);box('case',-6.45,4.98,-1.54,.145,1.81,1.71);
+box('gun',-6.54,5.18,-1.54,.055,.576,1.218);box('signal',-6.58,5.18,-1.54,.04,.367,.94);
+for(let s of sides)for(let t of sides)cyl('gun',-6.54,4.97+.78*s,-1.53+.695*t,.046,.048,X,6);
+for(let s of sides)cyl(s==1?'seal':'orange',-6.56,4.578,-1.54+.28*s,.098,.066,X);
+g('19 Heater and skimmer power unit');
+box('gun',-5.95,3.24,-1.54,.87,1.29,1.7);
+cyl('orange',-6.448,3.25,-1.55,.32,.13,X);cyl('stop',-6.58,3.25,-1.55,.219,.21,X);
+g('20 Insulated heater and drive cables');
+hose('power',[[hx,5.78,hz],[hx,6.15,hz],[hx,6.15,3.06],[hx,4.96,3.06],[-4.85,4.96,3.06],[-5.335,4.96,3],[-5.34,4.96,-.36],[-5.34,3.04,-.36],[-5.86,3.04,-.36],[-5.86,3.04,-.795]],.055,.25);
+hose('rubber',[[1.59,5.43,.05],[1.84,5.43,.05],[1.84,5.06,.05],[1.84,5.06,3.04],[1.84,4.53,3.04],[-5.39,4.53,3.04],[-5.39,4.53,-.26],[-5.39,3.45,-.26],[-5.91,3.45,-.26],[-5.91,3.45,-.77]],.047,.22);
+g('21 Level sensor lead');
+hose('signal',[[3.52,5.358,-1.27],[3.52,5.68,-1.27],[4.71,5.68,-1.27],[4.71,5,-1.27],[4.71,5,-3],[4.71,4.47,-3],[-5.824,4.47,-3],[-5.824,4.47,-2.26]],.043,.24);
+g('22 Lift-off service cover');
+box('steel',0,0,0,10.5,.141,6.09);box('trim',0,-.08,0,10.55,.065,6.163);
+for(let s of sides){
+hose('gun',[[s*3-.57,.071,0],[s*3-.57,.471,0],[s*3+.57,.471,0],[s*3+.57,.071,0]],.07,.145);
+box('dull',0,-.18,3.042*s,10.52,.17,.077);
+box('dull',5.214*s,-.17,0,.09,.18,6.05)}
+g('28 Water Inlet');cyl('surface',-3.66,4.487,.65,.115,1.141);
+g('30 Extra supports');
+for(let x of [-4.53,4.53])for(let z of [-2.81,2.81]){cyl('dull',x,5.84,z,.052,2);cyl('gun',x,4.92,z,.108,.14)}
+
+// Assembly coordinates in illustrative units; the original grease separator is a subassembly.
+const t1=p=>add(mul(p,.7),[-13.5,6.45,0]);
+for(let mesh of meshes)for(let i=0;i<mesh.v.length;i+=6) {
+ let p=t1(mesh.v.slice(i,i+3));for(let k=0;k<3;k++)mesh.v[i+k]=p[k];
+}
+Object.assign(mats,{cement:['adaea6',.03],lime:['c5c9bf',.06],sand:['e1be80',.025],bagasse:['eabd58',0],coir:['a36636',0],rock:['8e9899',.14],rock2:['687780',.04],v1:['129367',.16],v2:['ed702d',.18],pipe:['178dc1',.2],leaf1:['6bab35',.04],leaf2:['3c872d',0],leaf3:['195c31',0],leaf4:['a5c844',0],root:['d0a05e',.03],charcoal:['1d3f48',.33],mist:['cce2df',.04],gold:['ffd968',.15],film:['7ccfdb',.02,.16]});
+const FL=-.08;
+function stand(x,y,w,d){
+ box('gun',x,y-.102,0,w,.2,d);
+ if(y<.3)return;
+ for(let a of sides)for(let b of sides){
+ let xx=x+a*(w/2-.19),zz=b*(d/2-.18);
+ box('dull',xx,y/2-.1,zz,.19,y-.1,.19);box('gun',xx,0,zz,.51,.13,.48)
+ }
+ for(let i of sides){box('dull',x,.35,i*(d/2-.2),w-.24,.127,.138);box('dull',x+i*(w/2-.19),.35,0,.126,.126,d-.24)}
+}
+function tank(x,y,w,d,h,id,front,z=0){
+ g(id);box('steel',x,y,z,w,.16,d);
+ for(let a of sides){
+ box('steel',x+a*(w/2-.053),y+h/2,z,.105,h,d);
+ box('trim',x+a*w/2,y+h,z,.18,.134,d+.16);
+ box('dull',x,y+h,z+a*d/2,w,.124,.14);
+ box('trim',x,y+.1,z+a*d/2,w,.13,.12);
+ }
+ box('steel',x,y+h/2,z-d/2,w-.17,h,.09);
+ g(front);box('steel',x,y+h/2,z+d/2,w-.17,h,.093)
+}
+function fluid(x,y,z,w,h,d){box('fill',x,y+h*.5,z,w,h,d);box('surface',x,y+h,z,w,.027,d)}
+function meter(x,y,z,id){
+ g(id);cyl('gun',x,y,z,.237,.58,X);
+ for(let sign of sides)cyl('trim',x+sign*.333,y,z,.253,.119,X);
+ cyl('dull',x,y+.257,z,.083,.42);
+ box('charcoal',x,y+.563,z,.69,.49,.32);box('signal',x,y+.572,z+.175,.548,.32,.044);
+ for(let i=0;i<3;i++)box('case',x-.15+i*.15,y+.557,z+.201,.075,.1+.048*i,.022)
+}
+function granite(x,y,z,w,h,d,n){
+ for(let i=0;i<n;i++){
+ let size=.07+rand()*.14;let center=[x+(rand()-.5)*(w-.28),y+h*rand(),z+(rand()-.5)*(d-.3)];
+ rod(['rock','rock2','dull','cement'][i%4],center,add(center,[rand()*.09,.12+rand()*.075,rand()*.12]),size,6,size*.71)
+ }}
+g('32 Elevated frame');stand(-13.5,6.45,7.61,4.28);stand(-5.42,4.19,5.55,4.49);stand(1.92,2.05,5.99,4.5);
+for(let s of sides){let x=-13.5+3.53*s;rod('dull',[x,.25,1.91],[-13.5,3.52,1.91],.058,8)}
+standSupport();function standSupport(){for(let z of [-1.52,-.65]){box('gun',-17.61,6.367,z,1.35,.166,.38)}}
+box('gun',-13.75,6.36,-3.17,2.25,.19,2.1);box('dull',-13.75,5.99,-2.239,1.9,.63,.17);
+g('33 Inlet line');hose('pipe',[[-19.92,10.482,.455],[-18.32,10.482,.455]],.14);
+arrow('water',[-19.87,10.5,.66],[-19.08,10.5,.66],.043);meter(-19.05,10.48,.455,'34 FM01 Inlet flow');
+g('35 Gravity feed to filter');hose('pipe',[[-9.01,8.991,.91],[-5.46,8.991,.91],[-5.46,8.39,.91]],.159,.37,16);
+meter(-8.87,8.991,.91,'36 FM02 Filter feed');
+tank(-5.42,4.26,5.23,4.22,4.02,'40 Media housing','41 Media front');
+g('42 Distribution manifold');
+hose('water',[[-5.46,8.41,.91],[-5.46,8.33,.91],[-5.46,8.33,0]],.137);
+for(let t of [-1.12,0,1.12]){
+ cyl('steel',-5.42,8.33,t,.119,4.71,X);
+ for(let j=0;j<8;j++){
+ let x=-7.5+j*.592;
+ cyl('gun',x,8.187,t,.068,.107);
+ cyl('surface',x,8.008,t,.031,.295)
+ }}
+cyl('steel',-5.46,8.33,0,.123,2.63,Z);
+g('43 Bagasse fibre cartridge');
+box('bagasse',-5.42,7.626,0,4.91,.48,3.96);
+g('44 Coir cartridge');box('coir',-5.42,7.026,0,4.91,.57,3.96);
+for(let i=0;i<176;i++){
+ let x=-7.81+rand()*4.41,y=rand()*.36,z=2.005+rand()*.016;
+ let as=i%2===0;
+ path(as?(i%3?'gold':'coir'):(i%3?'sludge':'sand'),[[x,y+(as?7.4:6.8),z],[x+.19,y+(as?7.48:6.89),z],[x+.42,y+(as?7.44:6.78),z]],.015,4);
+}
+g('45 Sand');box('sand',-5.42,6.221,0,4.89,.95,3.958);
+for(let i=0;i<173;i++)cyl(i%2?'bagasse':'root',-7.81+rand()*4.78,5.78+rand()*.85,1.99,.013+.01*rand(),.033,Z,5);
+g('46 Gravel');box('rock',-5.42,5.314,-.133,4.88,.746,3.61);
+granite(-5.42,4.996,1.765,4.83,.512,.57,154);
+for(let h of [4.912,5.727,6.722,7.36]){box('gun',-5.42,h,0,4.99,.048,4.01);box('trim',-5.42,h,2.02,4.96,.034,.023)}
+g('47 Media water');fluid(-5.42,4.35,0,4.981,.53,4.02);box('film',-5.42,7.967,0,4.94,.17,3.99);
+g('48 Filter underdrain');cyl('pipe',-5.36,4.624,.57,.142,5.16,X);
+for(let x of [-7.14,-5.62,-4.09]){cyl('dull',x,4.635,0,.127,3.57,Z);for(let i=0;i<8;i++)cyl('gun',x,4.768,-1.5+i*.42,.033,.02)}
+for(let x of [-6.85,-4.04]){arrow('water',[x,7.76,2.154],[x,6.49,2.154],.058);arrow('water',[x,6.26,2.154],[x,5.09,2.154],.058)}
+g('49 LF02 head observation');
+for(let i of [0,1]){let x=-7.69+i*.38;let y=i?4.63:7.94;hose('dull',[[x,y,-1.84],[x,y,-2.39],[x,8.97,-2.39]],.068);cyl('water',x,8.105,-2.39,.074,i?.38:.92)}
+g('50 Interstage pipe');hose('pipe',[[-2.86,4.621,.57],[-.21,4.621,.57],[-.21,4.2,.57]],.14,.31);
+meter(-1.982,4.62,.57,'51 FM03 Vetiver feed');
+tank(1.92,2.119,5.73,4.23,2.489,'52 Vetiver bed','53 Vetiver front');
+g('54 Vetiver water');fluid(1.92,2.251,0,5.43,1.864,4.037);
+g('55 Vetiver substrate');box('rock2',1.92,2.435,0,5.41,.34,4.04);granite(1.92,2.49,0,5.36,.12,3.88,176);
+for(let j=0;j<2;j++)for(let i=0;i<4;i++){
+ const a=.15+i*1.246,b=j===0?-.936:.915,base=4.244;
+ g('56 Vetiver collars');cyl('gun',a,base,b,.547,.176,Y,19);cyl('sludge',a,base+.061,b,.462,.134);
+ g('57 Vetiver roots');
+ for(let l=0;l<19;l++){
+ const x=a+rand()*.571-.284,z=b+rand()*.6-.3,len=1.19+rand()*.57;
+ path(l%3?'root':'sand',arc(t=>[x+.085*sin(t*8+l)+.12*sin(l*t),base-len*t,z+.137*cos(l+t*5)],6),.018+rand()*.022,5)
+ }
+ g('58 Vetiver foliage');
+ for(let l=0;l<43;l++){
+ let ang=l*2.4+i+j,y=base+.094,len=1.61+rand()*2.2,out=.23+rand()*.982,u=[cos(ang),0,sin(ang)],v=[-sin(ang),0,cos(ang)],m='leaf'+(l%4+1);
+ const blade=(t,side)=>add(add([a,y+len*t-(out**2)*t*t*t,b],mul(u,.135+out*t*t)),mul(v,side*.093*(1-t*.98)));
+ for(let q=0;q<7;q++){let t=q/7,s=t+1/7;
+ quad(m,blade(t,-1),blade(t,1),blade(s,1),blade(s,-1))}
+ }}
+g('59 Root-bed feed');for(let z of [-.936,.915])box('dull',1.92,4.242,z,5.61,.08,.306);
+for(let x of [-.12,1.64,3.32])arrow('water',[x,3.28,1.715],[x+1.26,3.28,1.715],.049);
+g('60 Sample feed');hose('pipe',[[4.116,3.109,1.23],[4.116,4.029,1.23],[7.987,4.029,1.23],[7.987,3.392,1.23]],.136,.23);
+meter(5.84,4.03,1.23,'61 FM04 Chamber feed');
+
+const cx=9.275;
+g('62 Concrete base');cyl('gun',cx,.119,0,2.48,.24,Y,64);
+for(let x of sides)for(let z of sides)box('gun',cx+x*1.22,.59,z*1.22,.44,.91,.44);
+cyl('cement',cx,1.061,0,2.431,.262,Y,72);
+function ring(y1,y2,ri,ro,material){
+ for(let i=0;i<72;i++){
+ let a=2*PI*i/72,b=2*PI*(i+1)/72;
+ let cutface=cos((a+b)/2)>.39;
+ g(cutface?'64 Concrete front':'63 Cement chamber');
+ const at=(v,y,r)=>[cx+sin(v)*r,y,cos(v)*r];
+ for(let r of [ri,ro])quad(material,at(a,y1,r),at(b,y1,r),at(b,y2,r),at(a,y2,r));
+ for(let y of [y1,y2])quad('lime',at(a,y,ri),at(b,y,ri),at(b,y,ro),at(a,y,ro));
+ if(!cutface)for(let v of [a,b])quad('lime',at(v,y1,ri),at(v,y2,ri),at(v,y2,ro),at(v,y1,ro))
+ }}
+ring(1.181,3.741,2.146,2.42,'cement');ring(3.72,3.89,2.095,2.471,'lime');ring(1.22,1.36,2.137,2.452,'lime');
+g('65 Quality sample');cyl('fill',cx,2.189,0,2.14,1.976,Y,68);cyl('surface',cx,3.174,0,2.131,.028,Y,68);
+g('66 Sensor beam');box('trim',cx,3.982,.018,4.94,.157,.58);box('dull',cx,3.98,-1.102,.16,.142,2.318);
+for(let i=0;i<3;i++){
+ const x=8.422+i*.94;
+ g(['67 Turbidity SEN0189','68 Sample pH','69 DS18B20'][i]);
+ cyl('rubber',x,3.876,0,.192,.54);cyl(i===2?'steel':'gun',x,3.215,0,.088,1.44);
+ cyl(['signal','seal','copper'][i],x,4.063,0,.226,.209,Y,8);
+ if(i==0){box('gun',x,2.688,0,.722,.34,.439);for(let s of sides){
+ box('gun',x+.225*s,2.323,0,.228,.52,.431);cyl('signal',x+.225*s,2.254,.217,.063,.035,Z)
+ }}else cyl(i===1?'case':'trim',x,2.44,0,.112,.55);
+ g('70 Probe wiring');hose('rubber',[[x,4.13,0],[x,4.76+i*.106,0],[x,4.76+i*.106,-1.237],[9.337+i*.146,4.76+i*.106,-1.237],[9.337+i*.146,4.43,-2.742]],.037,.24);
+}
+g('71 LF03 and LF04');box('dull',9.43,2.32,-2.92,.23,4.56,.224);
+box('gun',9.43,4.548,-2.886,2.168,1.875,.632);
+box('case',9.43,4.548,-2.54,2.044,1.748,.116);
+box('charcoal',9.43,4.806,-2.447,1.69,.761,.075);
+for(let i=0;i<8;i++)box('signal',8.812+i*.17,4.7,-2.393,.089,.08+.34*rand(),.061);
+for(let s of sides)cyl(s===1?'stop':'seal',9.43+s*.421,4.011,-2.418,.144,.112,Z);
+g('72 V1 and V2 manifold');cyl('gun',11.953,1.864,0,.16,1.196,X);cyl('trim',11.685,1.864,0,.274,.236,X);cyl('gun',12.423,1.864,0,.204,.58,Y);
+const branches=[];
+for(let s of [1,-1]){
+ let ok=s===1,m=ok?'v1':'v2',z=s*2.497;
+ let line=[[12.42,1.862,0],[12.42,1.862,z],[15.671,1.862,z],[15.671,1.471,z]];
+ branches.push(line);
+ g(ok?'73 V1 holding line':'74 V2 reject line');hose(m,line,.143,.381,16);
+ cyl('dull',13.353,1.862,z,.248,.649,X,8);
+ for(let x of [13.02,13.685])cyl('gun',x,1.862,z,.212,.119,X,12);
+ box('gun',13.353,2.218,z,.563,.562,.5);box(m,13.353,2.546,z,.61,.124,.548);
+ cyl('trim',13.353,2.696,z,.106,.189);
+ hose('rubber',[[13.353,2.771,z],[13.353,2.954,z],[12.243,2.954,z],[12.243,2.954,-3.24],[10.06,2.954,-3.24],[10.06,4.15,-3.24]],.034);
+ arrow(m,[14.017,2.132,z],[15.139,2.132,z],.049);
+ tank(15.73,.081,3.644,3.419,1.292,ok?'75 Holding tank':'76 Reject tank',ok?'77 Holding panel':'78 Reject panel',z);
+ g('79 Reservoir water');fluid(15.73,.192,z,3.355,.73,3.24);
+ g('80 Outlet band');box(m,15.73,1.384,z+1.72,3.63,.104,.119);box(m,15.73,.228,z+1.72,3.62,.128,.134);
+}
+g('81 P1 submersible pump');
+const px=16.602,pz=-2.39;
+box('gun',px,.292,pz,.915,.154,.878);
+cyl('pump',px,.543,pz,.377,.53);
+for(let j=0;j<3;j++)cyl('rubber',px,.373+j*.088,pz,.4,.043);
+cyl('trim',px,.832,pz,.396,.076);cyl('gun',px,.95,pz,.181,.218);
+g('82 Return loop');
+const loop=[[px,.958,pz],[px,1.856,pz],[px,1.856,-5.57],[-5.595,1.856,-5.57],[-5.595,9.625,-5.57],[-5.595,9.625,-1.205],[-5.595,8.489,-1.205]];
+hose('v2',loop,.123,.462,16);
+for(let x of [12.6,6.5,.3])arrow('v2',[x+.64,2.129,-5.57],[x-.64,2.129,-5.57],.063);
+arrow('v2',[-5.72,5.86,-5.57],[-5.72,7.31,-5.57],.068);
+g('83 Pump cabling');hose('rubber',[[px+.21,.692,pz],[px+.21,1.64,pz],[px+.21,1.64,-4.623],[10.19,1.64,-4.623],[10.19,4.203,-4.623],[10.19,4.203,-3.03]],.043,.219);
+g('84 Return flow meter');meter(5.182,1.856,-5.57,'84 FM05 Pump discharge');
+g('85 LF02 Temperature and level');box('dull',-1.445,3.539,-2.476,.155,6.98,.154);
+box('case',-1.445,6.116,-2.464,1.381,1.439,.63);box('charcoal',-1.445,6.289,-2.123,1.117,.666,.05);
+box('signal',-1.445,6.28,-2.083,.853,.373,.044);
+hose('signal',[[-1.455,5.55,-2.296],[-1.455,5.09,-2.296],[-.519,5.09,-2.296],[-.519,5.09,-.48],[-.519,3.66,-.48]],.042,.2);
+cyl('steel',-.519,3.469,-.48,.074,.676);
+g('86 Return supports');for(let x of [-5.6,2.7,11,16.5]){box('dull',x,.879,-5.583,.106,1.72,.106);box('gun',x,.056,-5.583,.359,.113,.359)}
+</script><script>
+const $=q=>document.querySelector(q),params=new URLSearchParams(location.search),sheet=params.has('sheet');
+if(sheet)document.body.classList.add('sheet');
+let cv=$('#scene'),svg=$('#overlay'),gl=cv.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
+if(!gl){$('#heading').textContent='โปรดเปิดด้วยเบราว์เซอร์ที่รองรับ WebGL 2';throw Error('WebGL2')}
+function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const program=gl.createProgram();
+gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;layout(location=1) in vec3 norm;
+uniform vec3 right,up,dir,origin,offset;uniform vec2 sc,pan;
+out vec3 N,P;
+void main(){N=norm;P=pos+offset;vec3 t=P-origin;gl_Position=vec4(vec2(dot(right,t),dot(up,t))*sc+pan,-dot(dir,t)/45.,1.);}`));
+gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 N,P;uniform vec4 color;uniform float metal;uniform vec3 dir;out vec4 col;
+float sat(float f){return clamp(f,0.,1.);}
+void main(){
+vec3 n=normalize(N);if(dot(n,dir)<0.) n*=-1.;
+float f=pow(1.-sat(dot(n,dir)),3.);
+vec3 light=normalize(vec3(-.52,.86,.4));float diff=max(dot(light,n),0.);
+vec3 r=reflect(-dir,n);float q=r.y+.12*sin(r.x*4.+P.x*.33+P.z*.23)+.10*sin(P.y*1.22+r.z*2.);
+float reflections=.75+.18*sin(q*8.)+.18*smoothstep(.04,.23,q)+.27*exp(-pow(abs(q+.23)*8.,2.))+.12*sin(r.x*11.+P.z*.3);
+float brushed=.009*sin(153.*(P.y+.04*P.x)+4.*sin(14.*P.z));
+float spec=pow(sat(dot(reflect(-light,n),dir)),28.);
+float height=.91+.09*smoothstep(.15,4.2,P.y);
+vec3 base=color.rgb*(.69+.31*diff+.13*n.y);
+vec3 chrome=color.rgb*(reflections*.73+.28*diff+.055+brushed)+vec3(.2*spec);
+vec3 rgb=mix(base,chrome,metal)*height+vec3(.11*f+.045*spec);
+col=vec4(rgb,color.a);
+}`));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+let uniforms={};for(let n of 'right up dir origin offset sc pan color metal'.split(' '))uniforms[n]=gl.getUniformLocation(program,n);
+for(let m of meshes){m.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.v),gl.STATIC_DRAW);m.count=m.v.length/6;m.code=parseInt(m.name);let c=parseInt(m.mat[0],16);m.rgb=[(c>>16)/255,((c>>8)&255)/255,(c&255)/255];m.v=new Float32Array(m.v)}
+function packGLB(){
+const json={asset:{version:"2.0",generator:"Living Filter 02 | Concept geometry, arbitrary proportions"},scenes:[{nodes:[],name:"Living Filter / Full treatment line"}],scene:0,nodes:[],meshes:[],materials:[],buffers:[{byteLength:0}],bufferViews:[],accessors:[]};
+const bins=[],names={},mids={};let cursor=0;
+for(const [name,mat] of Object.entries(mats)){
+const num=parseInt(mat[0],16),f=[num>>16,(num>>8)&255,num&255].map(v=>(v/255)**2.2);
+mids[name]=json.materials.length;json.materials.push({name,alphaMode:mat[2]?'BLEND':'OPAQUE',doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...f,mat[2]?mat[2]*.75:1],metallicFactor:mat[1]*.46,roughnessFactor:.53-mat[1]*.19}})}
+function accessor(values,type,stat){
+const b=new Float32Array(values);if(!b.every(Number.isFinite)) throw Error("bad coordinate");
+const id=json.bufferViews.length;json.bufferViews.push({buffer:0,byteOffset:cursor,byteLength:b.byteLength,target:34962});
+bins.push(new Uint8Array(b.buffer));cursor+=b.byteLength;
+let a={bufferView:id,componentType:5126,count:b.length/3,type};if(stat){a.min=[Infinity,Infinity,Infinity];a.max=a.min.map(v=>-v);for(let i=0;i<b.length;i++){a.min[i%3]=Math.min(a.min[i%3],b[i]);a.max[i%3]=Math.max(a.max[i%3],b[i])}}
+json.accessors.push(a);return json.accessors.length-1;
+}
+for(const part of meshes){let m={...part};
+const id=parseInt(m.name);if([2,41,53,64,77,78].includes(id)){m.m='shellCutaway';if(!mids[m.m]){mids[m.m]=json.materials.length;json.materials.push({name:m.m,alphaMode:'BLEND',doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[.45,.65,.7,.045],metallicFactor:.25,roughnessFactor:.41}})}}
+if(!names[m.name]){
+ let i=json.nodes.length;json.scenes[0].nodes.push(i);json.nodes.push({name:m.name,mesh:i,scale:[.1,.1,.1],translation:[0,id===22?.5964:0,0]});
+ names[m.name]={name:m.name,primitives:[]};json.meshes.push(names[m.name])
+}
+const p=[],n=[];for(let i=0;i<m.v.length;i+=6){p.push(...m.v.slice(i,i+3));n.push(...m.v.slice(i+3,i+6))}
+names[m.name].primitives.push({attributes:{POSITION:accessor(p,"VEC3",true),NORMAL:accessor(n,"VEC3",false)},material:mids[m.m],mode:4});
+}
+json.buffers[0].byteLength=cursor;
+const str=JSON.stringify(json),bytes=new TextEncoder().encode(str),jl=(bytes.length+3)&~3,total=28+jl+cursor;
+const raw=new Uint8Array(total),dv=new DataView(raw.buffer);
+function U(o,v){dv.setUint32(o,v,true)}
+U(0,0x46546c67);U(4,2);U(8,total);U(12,jl);U(16,0x4e4f534a);raw.fill(32,20,20+jl);raw.set(bytes,20);U(20+jl,cursor);U(24+jl,0x004e4942);
+let off=28+jl;for(let b of bins){raw.set(b,off);off+=b.length}if(off!==total)throw Error('Incomplete GLB');
+return raw}
+const data=[
+['ภาพรวม','ระบบบำบัดน้ำแบบหมุนเวียน','ถัง 01–04 เชื่อมต่อด้วยระดับน้ำที่ลดหลั่นกัน เลือกผลตรวจจำลองเพื่อดูเส้นทางน้ำ','M1 หมุนจานแยกไขมัน  ·  น้ำไหลผ่านชั้นกรองและรากแฝก  ·  P1 ใช้เฉพาะตอนส่งน้ำกลับ',-.22,.34,[-1.06,5.56,-.67],41,19.35,0,[]],
+['01 ดักไขมัน','ดักเศษอาหารและแยกน้ำมัน','น้ำผ่านตะแกรง ไขมันลอยขึ้นติดผิวจาน ส่วนน้ำลอดใต้แผ่นกั้นไปถัง 02','FM01 วัดน้ำเข้า  ·  M1 ขับจานหมุน  ·  ฮีตเตอร์แขวนที่ปากถัง',-.54,.34,[-13.65,8.84,-.26],12.59,8.01,0,[
+[0,[-19.05,11.03,.455],'FM01 · น้ำเข้า','จุดเก็บตัวอย่าง A'],[0,t1([-4.01,4.59,1.49]),'ตะแกรงสเตนเลส','ยกออกล้างได้'],[0,t1([-1.78,1.53,2.17]),'ฮีตเตอร์จุ่ม','แขวนจากด้านบน'],[1,t1([.91,5.45,.05]),'M1 · มอเตอร์','ขับจานดักน้ำมัน'],[1,t1([3.52,4.72,-1.27]),'เซนเซอร์ระดับน้ำ','วัดจากด้านบน'],[1,t1([3.63,2.08,1.3]),'ท่อส่งไปถัง 02','รับน้ำใต้ผิวน้ำ'],[1,t1([1.42,1.79,2.65]),'แผ่นกั้นไขมัน','เปิดช่องล่าง']]],
+['02 ชั้นกรอง','ถังกรองเส้นใย ทราย และกรวด','น้ำจากถังแรกและน้ำวนกลับเข้าด้านบน ผ่านชั้นกรองลงสู่ท่อรวบรวมน้ำด้านล่าง','กระบะเส้นใยถอดล้างแยกชั้นได้  ·  เทียบระดับน้ำก่อนและหลังกรองเพื่อสังเกตการอุดตัน',-.33,.32,[-5.45,6.74,-.07],10.7,7.61,0,[
+[0,[-8.87,9.56,.91],'FM02 · น้ำจากถัง 01','วัดก่อนจุดรวมทางน้ำ'],[0,[-6.96,8.29,1.12],'ท่อกระจายน้ำ','กระจายทั่วหน้ากรอง'],[0,[-6.29,6.22,2.02],'ทรายล้าง','ดักตะกอนละเอียด'],[0,[-6.44,5.27,1.98],'กรวดรองพื้น','รองชั้นทรายด้านล่าง'],[1,[-5.595,9.592,-1.37],'ทางกลับจาก P1','เข้าบนชั้นกรอง'],[1,[-4.91,7.62,2.01],'เส้นใยชานอ้อย','กระบะบน'],[1,[-4.6,7.06,2.01],'เส้นใยมะพร้าว','กระบะถัดลงมา'],[1,[-3.56,4.61,.57],'ท่อรวบรวมน้ำ','ไหลไปถัง 03']]],
+['03 หญ้าแฝก','ถังปลูกหญ้าแฝก','กระจายน้ำผ่านแนวรากใต้แผงปลูก แล้วส่งน้ำไปตรวจในถังซีเมนต์','LF02 ติดตามอุณหภูมิและระดับน้ำ  ·  เวลาพักน้ำและความหนาแน่นรากต้องทดลองกับต้นแบบ',-.32,.26,[1.86,4.75,0],10.59,7.67,0,[
+[0,[-1.445,6.11,-2.12],'LF02','สถานีวัดระหว่างบำบัด'],[0,[-1.982,5.24,.57],'FM03 · น้ำเข้าแฝก','วัดน้ำจากชั้นกรอง'],[0,[-.519,3.47,-.48],'หัววัดอุณหภูมิ','DS18B20'],[1,[3.755,6.2,.91],'หญ้าแฝกหอม','โคนอยู่เหนือผิวน้ำ'],[1,[3.878,4.06,1.23],'ท่อไปถังซีเมนต์','รับน้ำหลังผ่านราก'],[1,[2.628,3.489,.915],'แนวราก','สัมผัสน้ำในถัง'],[1,[2.351,2.52,1.66],'กรวดรองก้นถัง','รองรับราก']]],
+['04 ตรวจน้ำ','ถังซีเมนต์และจุดตรวจ B','พักน้ำหลังผ่านหญ้าแฝก เก็บค่าความขุ่นสัมพัทธ์ pH และอุณหภูมิก่อนเลือกทางออก','SEN0189 แสดงความขุ่นสัมพัทธ์  ·  การรายงานเป็น NTU ต้องสอบเทียบก่อน  ·  ค่าจำลองไม่ใช่ผลตรวจจริง',-.31,.38,[9.269,3.06,.06],10.99,7.24,0,[
+[0,[5.84,4.591,1.23],'FM04 · น้ำเข้าถัง','หลังผ่านรากแฝก'],[0,[8.421,2.48,.161],'หัววัดความขุ่น','SEN0189'],[0,[7.08,1.665,1.05],'ถังปูนซีเมนต์','พักน้ำเพื่อตรวจวัด'],[1,[9.45,4.918,-2.478],'LF03 และ LF04','แยกวงจรวัดและขับ'],[1,[10.301,2.47,0],'อุณหภูมิ','DS18B20'],[1,[9.362,2.35,0],'หัววัด pH','เก็บค่าทีละรอบ'],[1,[12.329,1.859,0],'ท่อแยกสองทาง','V1 หรือ V2']]],
+['05 คัดแยก','วาล์วและปั๊มน้ำวนกลับ','เลือกผลจำลองด้านล่างเพื่อสลับเส้นทาง ผ่านเกณฑ์เข้าถังพัก แยกน้ำรอบำบัดซ้ำไปอีกถัง','P1 อยู่ในถังรอบำบัดซ้ำเพียงจุดเดียว  ·  ท่อสีส้มกลับเข้าถัง 02 โดยตรง',-.33,.82,[13.153,2.17,-.39],15.02,11.78,0,[
+[0,[9.38,4.609,-2.44],'LF03 / LF04','ควบคุมวาล์วและปั๊ม'],[0,[12.409,1.862,-.02],'ท่อแยก','ปิดทั้งคู่เมื่อรอตรวจ'],[0,[13.353,2.398,2.497],'V1 · ผ่านเกณฑ์','แยกเข้าถังพัก'],[1,[16.603,1.87,-5.26],'ท่อส่งกลับถัง 02','ไหลออกจาก P1'],[1,[13.354,2.53,-2.49],'V2 · ไม่ผ่าน','แยกไปรอบำบัดซ้ำ'],[1,[16.601,.73,-2.39],'P1 · ปั๊มจุ่ม 12 V','สูบกลับเมื่อพร้อม'],[1,[15.745,.889,2.431],'ถังพักน้ำผ่านเกณฑ์','รอยืนยันการใช้']]],
+['ทางวนกลับ','วงจรกรองซ้ำ','P1 ส่งน้ำจากถังรอบำบัดซ้ำผ่าน FM05 กลับเข้าด้านบนถัง 02 ผ่านถัง 03 และตรวจซ้ำที่ถัง 04','แนวท่อสีส้มพาดหลังระบบ  ·  เส้นทางวนกลับข้ามถังดักไขมัน',-.102,1.26,[5.087,5.16,-.96],28.98,15.23,0,[
+[0,[-5.595,8.85,-5.57],'ท่อยกขึ้นถัง 02','กลับเข้าชั้นกรอง'],[0,[-5.46,8.33,.07],'02 · ทรายและกรวด','กรองซ้ำจากด้านบน'],[0,[1.9,4.58,0],'03 · หญ้าแฝก','ผ่านรากอีกครั้ง'],[1,[5.182,2.417,-5.57],'FM05 · น้ำวนกลับ','วัดน้ำที่ P1 ส่งกลับ'],[1,[16.602,.87,-2.389],'P1 · ถังรอบำบัดซ้ำ','ปั๊มเพียงตัวเดียว'],[1,[9.264,3.548,0],'04 · ถังซีเมนต์','ตรวจความขุ่นซ้ำ']]],
+['รางน้ำมัน','จานหมุนและรางลำเลียงด้านหลัง','ใบปาดรีดน้ำมันจากผิวจานให้ไหลตามรางลงถังเก็บแยก','วงจรแยกน้ำมันทำงานแยกจากปั๊มส่งน้ำกลับ P1',-2.38,.57,t1([-.42,3.4,-2.4]),11.83,7.77,0,[
+[0,t1([-.38,5.55,-1.41]),'ใบปาดน้ำมัน','ประกบผิวจาน'],[0,t1([-.38,5.25,-3.39]),'รางสเตนเลส','ลาดออกทางด้านหลัง'],[0,t1([-.38,1.33,-5.74]),'ถังเก็บน้ำมัน','แยกออกไปเทได้'],[1,t1([-.48,5.72,-.35]),'จานหมุน','จุ่มขอบล่างในไขมัน'],[1,t1([-.78,4.93,-1.65]),'แผ่นกันน้ำกระเด็น','ใต้ชุดใบปาด'],[1,t1([-5.92,4.9,-2.41]),'กล่องวัดค่า LF01','ติดตั้งนอกถัง']]]
+];
+let mode=0,running=true;
+const feedback=['V1 และ V2 ปิด  ·  P1 หยุด  ·  พักน้ำเพื่อตรวจ','V1 เปิด  ·  V2 ปิด  ·  P1 หยุด  →  ถังพักน้ำผ่านเกณฑ์','V1 ปิด  ·  V2 เปิด  ·  P1 หยุด  →  ถังรอบำบัดซ้ำ','V1 และ V2 ปิด  ·  P1 ทำงาน  →  ถังกรอง 02'];
+function setMode(m){
+ mode=m; $('#state').textContent=feedback[m];
+ for(const b of document.querySelectorAll('[data-mode]')){let on=+b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
+}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{setMode(+b.dataset.mode);if(page!==0&&page!==4&&page!==5&&page!==6)reset(0);else draw()};
+setMode(Math.max(0,Math.min(3,Number(params.get('route'))||0)));
+const baseRoute=[
+[[-19.94,10.48,.455],[-16.064,10.48,.455],[-16.064,9.477,.455]],
+[[-10.94,7.903,.91],[-10.94,8.99,.91],[-5.46,8.99,.91],[-5.46,8.33,.91]],
+[[-5.36,4.625,.57],[-.21,4.625,.57],[-.21,4.09,.57]],
+[[4.116,3.17,1.23],[4.116,4.029,1.23],[7.987,4.029,1.23],[7.987,3.35,1.23]]
+];
+function flowSVG(project,W,H,small){
+ let markup='';
+ const track=(points,c,alpha=1)=>{
+ let pts=points.map(a=>project(a).map(v=>+v.toFixed(1)).join(',')).join(' ');
+ let w=small?2.5:Math.min(W*.0041,5.7);
+ markup+='<g opacity="'+alpha+'"><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/><polyline class="pulse '+(running?'':'pause')+'" points="'+pts+'" fill="none" stroke="#f8ffed" stroke-width="'+(w*.62)+'" stroke-linecap="round" stroke-linejoin="round"/></g>'
+ };
+ if(!drag&&wireFlow){
+ if(page!==7&&page!==5)baseRoute.forEach((r,i)=>{if((page===0||page===i||page===i+1||page===6&&i>=2)&&!(mode===3&&i<2)&&!(page===6&&i<2))track(r,'#137ba7')});
+ if([0,1,7].includes(page))track([t1([-.38,5.55,-1.64]),t1([-.38,5.01,-4.77]),t1([-.38,3.37,-4.77])],'#d5891d');
+ if([0,4,5,6].includes(page)&&[1,2].includes(mode))track([[11.67,1.86,0],...branches[mode-1]],mode===1?'#00815e':'#df611b');
+ if(mode===3&&[0,2,5,6].includes(page))track(loop,'#db5f16');
+ if(page===6&&mode!==3)track(loop,'#dc641f',.65);
+ }
+ if(page===0&&labels&&!drag){
+ let pts=[[-13.5,6.45,2.22],[-5.42,4.3,2.18],[1.92,2.13,2.25],[9.28,1.08,2.38],[15.55,.25,4.21]];
+ let names=['01   ดักไขมัน','02   ชั้นกรอง','03   หญ้าแฝก','04   ตรวจน้ำ','05   คัดแยก'];
+ pts.forEach((p,i)=>{
+ const [x,y]=project(p),tx=small?(i+.5)*W/5:W*(.115+i*.1925),ty=small?H*.829:H*.864;
+ let f=small?Math.min(11,W/37):Math.max(12,Math.min(W*.014,H*.033)),r=small?W*.093:f*3.88;
+ markup+='<g><path d="M'+x+' '+y+' L'+tx+' '+(ty-f*.62)+'" stroke="#337669" stroke-width="1.2"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#125d55" stroke="white"/><rect x="'+(tx-r)+'" y="'+(ty-f*1.09)+'" width="'+2*r+'" height="'+(f*1.96)+'" rx="'+(f*.47)+'" fill="#104e46"/><text text-anchor="middle" x="'+tx+'" y="'+(ty+f*.23)+'" fill="#fff" font-size="'+f+'" font-weight="650">'+(small?names[i].slice(5):names[i])+'</text></g>'
+ });
+ if(elev>0&&zoom<1.3&&Math.abs(yaw+.22)<.43){
+ const tag=(p,t,c,dy=0)=>{let [x,y]=project(p),f=small?9:Math.max(11,Math.min(H*.024,W*.012));return '<text x="'+x+'" y="'+(y+dy*f)+'" font-size="'+f+'" font-weight="700" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke" fill="'+c+'">'+t+'</text>'};
+ markup+=tag([15.68,2.21,-2.49],'V2 · P1','#a44c15',-1)+tag([15.69,1.34,2.5],'V1','#056a4c',-1);
+ if(!small)[[-19.05,11.05,.45],[-8.87,9.56,.91],[-1.98,5.233,.57],[5.84,4.59,1.23]].forEach((p,i)=>markup+=tag(p,'FM0'+(i+1),'#135a71',-1.33));
+ }}
+ return markup
+}
+let wireFlow=true;
+let page=0,zoom=1,yaw,elev,lid,cut,wire,liquid,labels=true,drag=false;
+const nav=$('nav');data.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p[0];b.onclick=()=>reset(i);nav.appendChild(b)});
+function reset(i){
+ page=i;let d=data[i];zoom=1;yaw=d[4];elev=d[5];lid=d[9];if(i===6)setMode(3);cut=i!==7;liquid=wire=labels=true;
+ $('#page').textContent='0'+(i+1);$('#heading').textContent=d[1];$('#desc').textContent=d[2];$('#legend').textContent=d[3];[...nav.children].forEach((b,j)=>b.classList.toggle('on',i==j));draw()
+}
+function draw(){
+const d=data[page],W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio,2);
+if(!W||!H)return;
+if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+const small=W<760,scale=zoom*Math.min((small?.94:page===0?.939:labels?.665:.936)*W/d[7],H*(small?.61:page===0?.69:.763)/d[8]);
+const center=d[6],right=[cos(yaw),0,-sin(yaw)],dir=[sin(yaw)*cos(elev),sin(elev),cos(yaw)*cos(elev)],up=cross(dir,right);
+let ty=H*(page===0?.49:.532);
+const project=a=>{let v=sub(a,center);return [W*.5+dot(v,right)*scale,ty-dot(v,up)*scale]};
+gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+for(let [k,x] of Object.entries({right,up,dir,origin:center}))gl.uniform3fv(uniforms[k],x);
+gl.uniform2f(uniforms.sc,2*scale/W,2*scale/H);gl.uniform2f(uniforms.pan,0,1-2*ty/H);
+const visible=n=>{
+ if(cut&&[2,41,53,64,77,78].includes(n)||!liquid&&[4,5,6,7,28,47,54,65,79].includes(n)||!wire&&[20,21,70,83].includes(n)||!lid&&[22,30].includes(n))return false;
+ if(page===0)return true;
+ if(page===1||page===7)return n<=31||[33,34,35,36].includes(n);
+ if(page===2)return n>=35&&n<=51;
+ if(page===3)return n>=50&&n<=61||n===85;
+ if(page===4)return n>=60&&n<=74;
+ if(page===5)return n>=62&&n<=83&&n!==82;
+ return n>=35&&n!==85
+};
+for(let trans of [false,true]){
+ gl.depthMask(!trans);
+ for(let m of meshes){
+ if(!visible(m.code)||((m.mat[2]||1)<1)!==trans)continue;
+ gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);for(let i=0;i<2;i++){gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i);gl.enableVertexAttribArray(i)}
+ gl.uniform4f(uniforms.color,...m.rgb,(m.mat[2]||1)*(m.m==='fill'?.67:1));gl.uniform1f(uniforms.metal,m.mat[1]);
+ gl.uniform3f(uniforms.offset,0,m.code===22?(lid===2?5.964:4.949):0,0);gl.drawArrays(gl.TRIANGLES,0,m.count);
+ }}
+const F=small?11:Math.min(W*.0144,H*.0265),pad=small?9:W*.032,span=small?.148*W:W*.175;
+svg.setAttribute('viewBox','0 0 '+W+' '+H);let markup=flowSVG(project,W,H,small);
+if(labels&&!drag&&page!==0){
+ for(let side of [0,1]){
+ let rows=d[10].filter(([s,p,t])=>side===s&&!(t.startsWith('ฝา')&&!lid)&&!(t.startsWith('สาย')&&!wire)).map(([s,p,t,desc])=>{let [x,y]=project(t.startsWith('ฝา')?[0,lid===2?8.52:7.07,0]:p);return {x,y,t,desc}}).filter(q=>q.x>0&&q.x<W&&q.y>0&&q.y<H).sort((a,b)=>a.y-b.y);
+ 
+ let top=small?Math.max(100,H*.21):Math.max(H*.208,$('#intro').offsetHeight+H*.061),bottom=H*(small?.86:.845),gap=(bottom-top)/Math.max(rows.length-1,1);
+ rows.forEach((q,i)=>{
+ let row=top+gap*i;
+ if(small)row=i<Math.ceil(rows.length/2)?Math.max(93,H*.192)+i*32:H*.859-(rows.length-i-1)*32;
+ let x=side?W-pad:pad,dir=side?-1:1,stop=x+dir*span,joint=x+dir*(span*.82),y=row+F*.38,align=side?'end':'start',clr=/น้ำมัน|ปาด/.test(q.t)?'#925807':/ฮีต|จุ่ม|สาย/.test(q.t)?'#ab4f21':'#11675f';
+ let path='M'+q.x+' '+q.y+' L'+stop+' '+y+' L'+x+' '+y;
+ markup+='<g><path d="'+path+'" fill="none" stroke="#fff" stroke-width="3.3" opacity=".88"/><path d="'+path+'" fill="none" stroke="'+clr+'" stroke-width="'+Math.max(1,F*.064)+'"/><circle cx="'+q.x+'" cy="'+q.y+'" r="'+(F*.212)+'" fill="'+clr+'" stroke="#fff" stroke-width="1.55"/><text text-anchor="'+align+'" x="'+x+'" y="'+row+'" font-size="'+F+'" fill="#103b38" font-weight="700" stroke="#f6faf9" stroke-width="3.5" paint-order="stroke">'+q.t+'</text>'+(small?'':'<text x="'+x+'" text-anchor="'+align+'" y="'+(row+F*1.55)+'" fill="#43635f" font-size="'+(F*.83)+'" stroke="#f6faf9" stroke-width="3" paint-order="stroke">'+q.desc+'</text>')+'</g>';
+ })
+ }}
+svg.innerHTML=markup;
+$('#lid').hidden=![0,1,7].includes(page);$('#wire').hidden=![0,1,3,4,5,6,7].includes(page);
+$('#flows').setAttribute('aria-pressed',String(wireFlow));
+$('#lid').textContent=['แสดงฝา','ยกฝา','ซ่อนฝา'][lid];
+$('#cut').textContent=cut?'ปิดผนัง':'เปิดผนัง';
+for(let [key,value] of Object.entries({lid:!!lid,cut,wire,liquid,labels}))$('#'+key).setAttribute('aria-pressed',String(value));
+}
+$('#flows').onclick=()=>{wireFlow=!wireFlow;draw()};
+$('#download').onclick=()=>{let a=document.createElement('a'),blob=new Blob([packGLB()],{type:'model/gltf-binary'});a.href=URL.createObjectURL(blob);a.download='Living-Filter-System.glb';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+$('#lid').onclick=()=>{lid=(lid+1)%3;draw()};$('#cut').onclick=()=>{cut=!cut;draw()};$('#wire').onclick=()=>{wire=!wire;draw()};$('#liquid').onclick=()=>{liquid=!liquid;draw()};$('#labels').onclick=()=>{labels=!labels;draw()};$('#reset').onclick=()=>reset(page);
+function magnify(n){zoom=Math.max(.55,Math.min(2.85,zoom*n));draw()}
+$('#plus').onclick=()=>magnify(1.15);$('#minus').onclick=()=>magnify(1/1.15);
+cv.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0011))};let old={};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);old[e.pointerId]=[e.clientX,e.clientY];drag=true};
+cv.onpointermove=e=>{let a=old[e.pointerId];if(!a)return;let b=[e.clientX,e.clientY],other=Object.keys(old).find(k=>k!=e.pointerId);
+if(other){let dist=p=>Math.hypot(p[0]-old[other][0],p[1]-old[other][1]);magnify(Math.max(1,dist(b))/Math.max(1,dist(a)))}else{yaw-=(b[0]-a[0])*.008;elev=Math.max(-1.3,Math.min(1.569,elev+(b[1]-a[1])*.008));draw()}old[e.pointerId]=b};
+cv.onpointerup=cv.onpointercancel=e=>{delete old[e.pointerId];drag=Object.keys(old).length>0;draw()};
+cv.ondblclick=()=>reset(page);window.onresize=draw;
+reset(Math.max(0,Math.min(7,Math.max(0,Math.floor(Number(params.get('page'))||0)))));
+
+</script></body></html>
