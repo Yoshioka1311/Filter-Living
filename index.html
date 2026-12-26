@@ -4,7 +4,7 @@
 .sheet nav,.sheet footer,.sheet #tip{display:none}.sheet #tag{display:block}.sheet #note{bottom:3vh;border-top:1px solid #bacecb;padding-top:1.5vh}.sheet header{padding:2vh 3.2vw}.sheet #desc{font-size:1.26vw}.sheet #note{font-size:1.09vw}.sheet h2{font-size:2.36vw}.sheet h1{font-size:2.35vw}
 @media(max-width:1020px){#tip{display:none}button{padding:.54em .54em}nav,#tools{gap:3px}}
 @media(max-width:805px){header{padding:10px 12px;gap:8px;flex-wrap:wrap}nav{width:100%;overflow:auto;padding-bottom:1px;justify-content:space-between}#intro{top:12px}nav button{font-size:12.5px;padding:7px 6px}#desc{max-width:90vw;font-size:13px}h2{font-size:21px}footer{padding:8px 10px;flex-wrap:wrap;justify-content:center;gap:6px}#tools{overflow:auto;max-width:100%}#tools button{padding:.45em .44em}#note{font-size:11px;gap:8px;align-items:end}#note span:last-child{text-align:right;max-width:40%}#zoom button{font-size:16px}}
-#routing{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #c9dfdb;background:#edf6f2;padding:1.12vh 2.7vw;gap:12px}
+[hidden]{display:none!important}#routing{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #c9dfdb;background:#edf6f2;padding:1.12vh 2.7vw;gap:12px}
 #choices{display:flex;align-items:center;gap:5px}#choices strong{font-size:clamp(12px,1vw,20px);margin-right:.6em;white-space:nowrap}#choices button{background:white;border:1px solid #c9ded9}#choices .on{color:white;background:#355a64}#choices [data-mode="1"].on{background:#13815f}#choices [data-mode="2"].on,#choices [data-mode="3"].on{background:#b44b18}#state{font-weight:600;font-size:clamp(12px,1.07vw,21px)}#download{background:#133e3a;color:white}nav button{font-size:clamp(13px,1vw,21px);padding:.59em .86em}#note{gap:15px;align-items:end}#note span:last-child{white-space:nowrap}#legend{max-width:77%}#labels{display:inline}#scene{filter:drop-shadow(0 7px 9px #112f3a17)}#intro{top:1.85vh}#tag{display:none}.sheet #tag{display:block}.sheet #routing{display:none}.sheet #intro{top:2vh}.sheet #legend{max-width:74%}#overlay .pulse{stroke-dasharray:3 12;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-30}}#overlay .pause{animation-play-state:paused}button:focus-visible{outline:3px solid #d48827}#tools{max-width:100%}#note span:last-child{font-size:.93em}
 @media (max-width:1230px){nav{gap:1px}nav button{padding:.51em .54em}#routing{flex-wrap:wrap;justify-content:center;gap:6px 2vw}#choices button{font-size:13px}#state{font-size:13px}#tip{display:none}}
 @media (max-width:1040px){header{flex-wrap:wrap;justify-content:center;padding:9px 11px;gap:4px}nav{width:100%;justify-content:space-between}#routing{padding:6px 12px}footer{padding:8px 13px}#choices{gap:3px}}
@@ -336,7 +336,9 @@ for(let j=0;j<3;j++)cyl('rubber',px,.373+j*.088,pz,.4,.043);
 cyl('trim',px,.832,pz,.396,.076);cyl('gun',px,.95,pz,.181,.218);
 g('82 Return loop');
 const loop=[[px,.958,pz],[px,1.856,pz],[px,1.856,-5.57],[-5.595,1.856,-5.57],[-5.595,9.625,-5.57],[-5.595,9.625,-1.205],[-5.595,8.489,-1.205]];
-hose('v2',loop,.123,.462,16);
+g('89 Pump riser');hose('v2',loop.slice(0,3).concat([[14.4,1.856,-5.57]]),.123,.462,16);
+g('82 Return loop');cyl('v2',5.91,1.856,-5.57,.123,16.98,X,16);
+g('88 Refeed to media');hose('v2',[[-2.58,1.856,-5.57],...loop.slice(3)],.123,.462,16);g('82 Return loop');
 for(let x of [12.6,6.5,.3])arrow('v2',[x+.64,2.129,-5.57],[x-.64,2.129,-5.57],.063);
 arrow('v2',[-5.72,5.86,-5.57],[-5.72,7.31,-5.57],.068);
 g('83 Pump cabling');hose('rubber',[[px+.21,.692,pz],[px+.21,1.64,pz],[px+.21,1.64,-4.623],[10.19,1.64,-4.623],[10.19,4.203,-4.623],[10.19,4.203,-3.03]],.043,.219);
@@ -351,7 +353,7 @@ g('86 Return supports');for(let x of [-5.6,2.7,11,16.5]){box('dull',x,.879,-5.58
 const $=q=>document.querySelector(q),params=new URLSearchParams(location.search),sheet=params.has('sheet');
 if(sheet)document.body.classList.add('sheet');
 let cv=$('#scene'),svg=$('#overlay'),gl=cv.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
-if(!gl){$('#heading').textContent='โปรดเปิดด้วยเบราว์เซอร์ที่รองรับ WebGL 2';throw Error('WebGL2')}
+const uniforms={}; if(gl){
 function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const program=gl.createProgram();
 gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
@@ -378,8 +380,9 @@ vec3 chrome=color.rgb*(reflections*.73+.28*diff+.055+brushed)+vec3(.2*spec);
 vec3 rgb=mix(base,chrome,metal)*height+vec3(.11*f+.045*spec);
 col=vec4(rgb,color.a);
 }`));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
-let uniforms={};for(let n of 'right up dir origin offset sc pan color metal'.split(' '))uniforms[n]=gl.getUniformLocation(program,n);
-for(let m of meshes){m.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.v),gl.STATIC_DRAW);m.count=m.v.length/6;m.code=parseInt(m.name);let c=parseInt(m.mat[0],16);m.rgb=[(c>>16)/255,((c>>8)&255)/255,(c&255)/255];m.v=new Float32Array(m.v)}
+for(let n of 'right up dir origin offset sc pan color metal'.split(' '))uniforms[n]=gl.getUniformLocation(program,n);
+}
+for(let m of meshes){if(gl){m.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.v),gl.STATIC_DRAW);m.count=m.v.length/6;}m.code=parseInt(m.name);let c=parseInt(m.mat[0],16);m.rgb=[(c>>16)/255,((c>>8)&255)/255,(c&255)/255];m.v=new Float32Array(m.v)}
 function packGLB(){
 const json={asset:{version:"2.0",generator:"Living Filter 02 | Concept geometry, arbitrary proportions"},scenes:[{nodes:[],name:"Living Filter / Full treatment line"}],scene:0,nodes:[],meshes:[],materials:[],buffers:[{byteLength:0}],bufferViews:[],accessors:[]};
 const bins=[],names={},mids={};let cursor=0;
@@ -410,16 +413,16 @@ U(0,0x46546c67);U(4,2);U(8,total);U(12,jl);U(16,0x4e4f534a);raw.fill(32,20,20+jl
 let off=28+jl;for(let b of bins){raw.set(b,off);off+=b.length}if(off!==total)throw Error('Incomplete GLB');
 return raw}
 const data=[
-['ภาพรวม','ระบบบำบัดน้ำแบบหมุนเวียน','ถัง 01–04 เชื่อมต่อด้วยระดับน้ำที่ลดหลั่นกัน เลือกผลตรวจจำลองเพื่อดูเส้นทางน้ำ','M1 หมุนจานแยกไขมัน  ·  น้ำไหลผ่านชั้นกรองและรากแฝก  ·  P1 ใช้เฉพาะตอนส่งน้ำกลับ',-.22,.34,[-1.06,5.56,-.67],41,19.35,0,[]],
+['ภาพรวม','ระบบบำบัดน้ำแบบหมุนเวียน','ถัง 01–04 เชื่อมต่อด้วยระดับน้ำที่ลดหลั่นกัน เลือกผลตรวจจำลองเพื่อดูเส้นทางน้ำ','M1 หมุนจานแยกไขมัน  ·  น้ำไหลผ่านชั้นกรองและรากแฝก  ·  P1 ใช้เฉพาะตอนส่งน้ำกลับ',-.22,.34,[-1.06,5.48,-.67],40.1,17.12,0,[]],
 ['01 ดักไขมัน','ดักเศษอาหารและแยกน้ำมัน','น้ำผ่านตะแกรง ไขมันลอยขึ้นติดผิวจาน ส่วนน้ำลอดใต้แผ่นกั้นไปถัง 02','FM01 วัดน้ำเข้า  ·  M1 ขับจานหมุน  ·  ฮีตเตอร์แขวนที่ปากถัง',-.54,.34,[-13.65,8.84,-.26],12.59,8.01,0,[
 [0,[-19.05,11.03,.455],'FM01 · น้ำเข้า','จุดเก็บตัวอย่าง A'],[0,t1([-4.01,4.59,1.49]),'ตะแกรงสเตนเลส','ยกออกล้างได้'],[0,t1([-1.78,1.53,2.17]),'ฮีตเตอร์จุ่ม','แขวนจากด้านบน'],[1,t1([.91,5.45,.05]),'M1 · มอเตอร์','ขับจานดักน้ำมัน'],[1,t1([3.52,4.72,-1.27]),'เซนเซอร์ระดับน้ำ','วัดจากด้านบน'],[1,t1([3.63,2.08,1.3]),'ท่อส่งไปถัง 02','รับน้ำใต้ผิวน้ำ'],[1,t1([1.42,1.79,2.65]),'แผ่นกั้นไขมัน','เปิดช่องล่าง']]],
-['02 ชั้นกรอง','ถังกรองเส้นใย ทราย และกรวด','น้ำจากถังแรกและน้ำวนกลับเข้าด้านบน ผ่านชั้นกรองลงสู่ท่อรวบรวมน้ำด้านล่าง','กระบะเส้นใยถอดล้างแยกชั้นได้  ·  เทียบระดับน้ำก่อนและหลังกรองเพื่อสังเกตการอุดตัน',-.33,.32,[-5.45,6.74,-.07],10.7,7.61,0,[
+['02 ชั้นกรอง','ถังกรองเส้นใย ทราย และกรวด','น้ำจากถังแรกและน้ำวนกลับเข้าด้านบน ผ่านชั้นกรองลงสู่ท่อรวบรวมน้ำด้านล่าง','กระบะเส้นใยถอดล้างแยกชั้นได้  ·  เทียบระดับน้ำก่อนและหลังกรองเพื่อสังเกตการอุดตัน',-.33,.32,[-5.45,6.99,-.07],10.7,8.14,0,[
 [0,[-8.87,9.56,.91],'FM02 · น้ำจากถัง 01','วัดก่อนจุดรวมทางน้ำ'],[0,[-6.96,8.29,1.12],'ท่อกระจายน้ำ','กระจายทั่วหน้ากรอง'],[0,[-6.29,6.22,2.02],'ทรายล้าง','ดักตะกอนละเอียด'],[0,[-6.44,5.27,1.98],'กรวดรองพื้น','รองชั้นทรายด้านล่าง'],[1,[-5.595,9.592,-1.37],'ทางกลับจาก P1','เข้าบนชั้นกรอง'],[1,[-4.91,7.62,2.01],'เส้นใยชานอ้อย','กระบะบน'],[1,[-4.6,7.06,2.01],'เส้นใยมะพร้าว','กระบะถัดลงมา'],[1,[-3.56,4.61,.57],'ท่อรวบรวมน้ำ','ไหลไปถัง 03']]],
 ['03 หญ้าแฝก','ถังปลูกหญ้าแฝก','กระจายน้ำผ่านแนวรากใต้แผงปลูก แล้วส่งน้ำไปตรวจในถังซีเมนต์','LF02 ติดตามอุณหภูมิและระดับน้ำ  ·  เวลาพักน้ำและความหนาแน่นรากต้องทดลองกับต้นแบบ',-.32,.26,[1.86,4.75,0],10.59,7.67,0,[
 [0,[-1.445,6.11,-2.12],'LF02','สถานีวัดระหว่างบำบัด'],[0,[-1.982,5.24,.57],'FM03 · น้ำเข้าแฝก','วัดน้ำจากชั้นกรอง'],[0,[-.519,3.47,-.48],'หัววัดอุณหภูมิ','DS18B20'],[1,[3.755,6.2,.91],'หญ้าแฝกหอม','โคนอยู่เหนือผิวน้ำ'],[1,[3.878,4.06,1.23],'ท่อไปถังซีเมนต์','รับน้ำหลังผ่านราก'],[1,[2.628,3.489,.915],'แนวราก','สัมผัสน้ำในถัง'],[1,[2.351,2.52,1.66],'กรวดรองก้นถัง','รองรับราก']]],
 ['04 ตรวจน้ำ','ถังซีเมนต์และจุดตรวจ B','พักน้ำหลังผ่านหญ้าแฝก เก็บค่าความขุ่นสัมพัทธ์ pH และอุณหภูมิก่อนเลือกทางออก','SEN0189 แสดงความขุ่นสัมพัทธ์  ·  การรายงานเป็น NTU ต้องสอบเทียบก่อน  ·  ค่าจำลองไม่ใช่ผลตรวจจริง',-.31,.38,[9.269,3.06,.06],10.99,7.24,0,[
 [0,[5.84,4.591,1.23],'FM04 · น้ำเข้าถัง','หลังผ่านรากแฝก'],[0,[8.421,2.48,.161],'หัววัดความขุ่น','SEN0189'],[0,[7.08,1.665,1.05],'ถังปูนซีเมนต์','พักน้ำเพื่อตรวจวัด'],[1,[9.45,4.918,-2.478],'LF03 และ LF04','แยกวงจรวัดและขับ'],[1,[10.301,2.47,0],'อุณหภูมิ','DS18B20'],[1,[9.362,2.35,0],'หัววัด pH','เก็บค่าทีละรอบ'],[1,[12.329,1.859,0],'ท่อแยกสองทาง','V1 หรือ V2']]],
-['05 คัดแยก','วาล์วและปั๊มน้ำวนกลับ','เลือกผลจำลองด้านล่างเพื่อสลับเส้นทาง ผ่านเกณฑ์เข้าถังพัก แยกน้ำรอบำบัดซ้ำไปอีกถัง','P1 อยู่ในถังรอบำบัดซ้ำเพียงจุดเดียว  ·  ท่อสีส้มกลับเข้าถัง 02 โดยตรง',-.33,.82,[13.153,2.17,-.39],15.02,11.78,0,[
+['05 คัดแยก','วาล์วและปั๊มน้ำวนกลับ','เลือกผลจำลองด้านล่างเพื่อสลับเส้นทาง ผ่านเกณฑ์เข้าถังพัก แยกน้ำรอบำบัดซ้ำไปอีกถัง','P1 อยู่ในถังรอบำบัดซ้ำเพียงจุดเดียว  ·  ท่อสีส้มกลับเข้าถัง 02 โดยตรง',-.33,.82,[13.153,2.17,-.39],14.83,11.31,0,[
 [0,[9.38,4.609,-2.44],'LF03 / LF04','ควบคุมวาล์วและปั๊ม'],[0,[12.409,1.862,-.02],'ท่อแยก','ปิดทั้งคู่เมื่อรอตรวจ'],[0,[13.353,2.398,2.497],'V1 · ผ่านเกณฑ์','แยกเข้าถังพัก'],[1,[16.603,1.87,-5.26],'ท่อส่งกลับถัง 02','ไหลออกจาก P1'],[1,[13.354,2.53,-2.49],'V2 · ไม่ผ่าน','แยกไปรอบำบัดซ้ำ'],[1,[16.601,.73,-2.39],'P1 · ปั๊มจุ่ม 12 V','สูบกลับเมื่อพร้อม'],[1,[15.745,.889,2.431],'ถังพักน้ำผ่านเกณฑ์','รอยืนยันการใช้']]],
 ['ทางวนกลับ','วงจรกรองซ้ำ','P1 ส่งน้ำจากถังรอบำบัดซ้ำผ่าน FM05 กลับเข้าด้านบนถัง 02 ผ่านถัง 03 และตรวจซ้ำที่ถัง 04','แนวท่อสีส้มพาดหลังระบบ  ·  เส้นทางวนกลับข้ามถังดักไขมัน',-.102,1.26,[5.087,5.16,-.96],28.98,15.23,0,[
 [0,[-5.595,8.85,-5.57],'ท่อยกขึ้นถัง 02','กลับเข้าชั้นกรอง'],[0,[-5.46,8.33,.07],'02 · ทรายและกรวด','กรองซ้ำจากด้านบน'],[0,[1.9,4.58,0],'03 · หญ้าแฝก','ผ่านรากอีกครั้ง'],[1,[5.182,2.417,-5.57],'FM05 · น้ำวนกลับ','วัดน้ำที่ P1 ส่งกลับ'],[1,[16.602,.87,-2.389],'P1 · ถังรอบำบัดซ้ำ','ปั๊มเพียงตัวเดียว'],[1,[9.264,3.548,0],'04 · ถังซีเมนต์','ตรวจความขุ่นซ้ำ']]],
@@ -448,11 +451,13 @@ function flowSVG(project,W,H,small){
  markup+='<g opacity="'+alpha+'"><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/><polyline class="pulse '+(running?'':'pause')+'" points="'+pts+'" fill="none" stroke="#f8ffed" stroke-width="'+(w*.62)+'" stroke-linecap="round" stroke-linejoin="round"/></g>'
  };
  if(!drag&&wireFlow){
- if(page!==7&&page!==5)baseRoute.forEach((r,i)=>{if((page===0||page===i||page===i+1||page===6&&i>=2)&&!(mode===3&&i<2)&&!(page===6&&i<2))track(r,'#137ba7')});
+ if(page!==7&&page!==5)baseRoute.forEach((r,i)=>{if((page===0||page===i||page===i+1||page===6&&i>=2)&&!(mode===3&&i<2)&&!(page===6&&i<2))track(page===2&&i===1?[[-9.01,8.99,.91],...r.slice(2)]:page===3&&i===2?[[-2.82,4.625,.57],...r.slice(1)]:r,'#137ba7')});
  if([0,1,7].includes(page))track([t1([-.38,5.55,-1.64]),t1([-.38,5.01,-4.77]),t1([-.38,3.37,-4.77])],'#d5891d');
  if([0,4,5,6].includes(page)&&[1,2].includes(mode))track([[11.67,1.86,0],...branches[mode-1]],mode===1?'#00815e':'#df611b');
- if(mode===3&&[0,2,5,6].includes(page))track(loop,'#db5f16');
- if(page===6&&mode!==3)track(loop,'#dc641f',.65);
+ if(mode===3&&[0,2,5,6].includes(page))track(page===2?loop.slice(3):page===5?loop.slice(0,3):loop,'#db5f16');
+ if([0,2,6].includes(page))track([[-5.46,7.905,2.145],[-5.46,4.58,2.145]],'#137ba7',.78);
+ if([0,3,6].includes(page))track([[-.19,3.5,1.71],[4.11,3.5,1.71]],'#137ba7',.84);
+ 
  }
  if(page===0&&labels&&!drag){
  let pts=[[-13.5,6.45,2.22],[-5.42,4.3,2.18],[1.92,2.13,2.25],[9.28,1.08,2.38],[15.55,.25,4.21]];
@@ -460,7 +465,7 @@ function flowSVG(project,W,H,small){
  pts.forEach((p,i)=>{
  const [x,y]=project(p),tx=small?(i+.5)*W/5:W*(.115+i*.1925),ty=small?H*.829:H*.864;
  let f=small?Math.min(11,W/37):Math.max(12,Math.min(W*.014,H*.033)),r=small?W*.093:f*3.88;
- markup+='<g><path d="M'+x+' '+y+' L'+tx+' '+(ty-f*.62)+'" stroke="#337669" stroke-width="1.2"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#125d55" stroke="white"/><rect x="'+(tx-r)+'" y="'+(ty-f*1.09)+'" width="'+2*r+'" height="'+(f*1.96)+'" rx="'+(f*.47)+'" fill="#104e46"/><text text-anchor="middle" x="'+tx+'" y="'+(ty+f*.23)+'" fill="#fff" font-size="'+f+'" font-weight="650">'+(small?names[i].slice(5):names[i])+'</text></g>'
+ markup+='<g data-jump="'+(i+1)+'" role="button" tabindex="0" style="cursor:pointer;pointer-events:all"><path d="M'+x+' '+y+' L'+tx+' '+(ty-f*.62)+'" stroke="#337669" stroke-width="1.2"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#125d55" stroke="white"/><rect x="'+(tx-r)+'" y="'+(ty-f*1.09)+'" width="'+2*r+'" height="'+(f*1.96)+'" rx="'+(f*.47)+'" fill="#104e46"/><text text-anchor="middle" x="'+tx+'" y="'+(ty+f*.23)+'" fill="#fff" font-size="'+f+'" font-weight="650">'+(small?names[i].slice(5):names[i])+'</text></g>'
  });
  if(elev>0&&zoom<1.3&&Math.abs(yaw+.22)<.43){
  const tag=(p,t,c,dy=0)=>{let [x,y]=project(p),f=small?9:Math.max(11,Math.min(H*.024,W*.012));return '<text x="'+x+'" y="'+(y+dy*f)+'" font-size="'+f+'" font-weight="700" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke" fill="'+c+'">'+t+'</text>'};
@@ -470,40 +475,70 @@ function flowSVG(project,W,H,small){
  return markup
 }
 let wireFlow=true;
+
+// A depth-buffered fallback for devices that block WebGL.
+function renderCPU(canvas,project,dir,visible,lid,ratio){
+ const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d'),out=ctx.createImageData(w,h),buf=out.data,depth=new Float32Array(w*h).fill(-Infinity);
+ for(let trans of [false,true])for(let m of meshes){
+ if(!visible(m.code)||((m.mat[2]||1)<1)!==trans)continue;
+ let alpha=(m.mat[2]||1)*(m.m==='fill'?.78:1),v=m.v,rgb=m.rgb,lift=m.code===22?(lid===2?5.964:4.949):0;
+ for(let k=0;k<v.length;k+=18){
+ let p=[],ds=[];
+ for(let j=k;j<k+18;j+=6){let pos=[v[j],v[j+1]+lift,v[j+2]];p.push(project(pos).map(e=>e*ratio));ds.push(dot(pos,dir))}
+ let [[x,y],[bx,by],[ex,ey]]=p;
+ let x1=Math.max(0,Math.floor(Math.min(x,bx,ex))),x2=Math.min(w-1,Math.ceil(Math.max(x,bx,ex))),y1=Math.max(0,Math.floor(Math.min(y,by,ey))),y2=Math.min(h-1,Math.ceil(Math.max(y,by,ey)));
+ if(x1>x2||y1>y2)continue;
+ const dx=bx-x,dy=by-y,ax=ex-x,ay=ey-y,det=dx*ay-dy*ax;
+ if(Math.abs(det)<.0001)continue;
+ let nx=v[k+3],ny=v[k+4],nz=v[k+5],side=nx*dir[0]+ny*dir[1]+nz*dir[2]<0?-1:1;
+ if(trans&&side<0)continue;
+ let light=.705+.29*Math.max(0,side*(-.5*nx+.75*ny+.42*nz))+.103*ny*side+.052*m.mat[1];
+ for(let j=y1;j<=y2;j++)for(let i=x1;i<=x2;i++){
+ let u=((i+.5-x)*ay-(j+.5-y)*ax)/det,r=((j+.5-y)*dx-(i+.5-x)*dy)/det;
+ if(u<0||r<0||u+r>1)continue;
+ let z=ds[0]+u*(ds[1]-ds[0])+r*(ds[2]-ds[0]),at=j*w+i;if(z<depth[at])continue;
+ if(!trans)depth[at]=z;
+ let off=at*4,old=(1-alpha)*buf[off+3]/255,a=alpha+old;
+ for(let c=0;c<3;c++)buf[off+c]=(255*rgb[c]*light*alpha+buf[off+c]*old)/a;buf[off+3]=255*a
+ }
+ }}
+ ctx.putImageData(out,0,0)
+}
 let page=0,zoom=1,yaw,elev,lid,cut,wire,liquid,labels=true,drag=false;
 const nav=$('nav');data.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p[0];b.onclick=()=>reset(i);nav.appendChild(b)});
 function reset(i){
  page=i;let d=data[i];zoom=1;yaw=d[4];elev=d[5];lid=d[9];if(i===6)setMode(3);cut=i!==7;liquid=wire=labels=true;
- $('#page').textContent='0'+(i+1);$('#heading').textContent=d[1];$('#desc').textContent=d[2];$('#legend').textContent=d[3];[...nav.children].forEach((b,j)=>b.classList.toggle('on',i==j));draw()
+ $('#page').textContent=i===0?'3D':i<6?'0'+i:i===6?'P1':'M1';$('#heading').textContent=d[1];$('#desc').textContent=d[2];$('#legend').textContent=d[3];[...nav.children].forEach((b,j)=>b.classList.toggle('on',i==j));draw()
 }
 function draw(){
-const d=data[page],W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio,2);
+const d=data[page],W=cv.clientWidth,H=cv.clientHeight,dpr=gl?Math.min(devicePixelRatio,2):1;
 if(!W||!H)return;
 if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-const small=W<760,scale=zoom*Math.min((small?.94:page===0?.939:labels?.665:.936)*W/d[7],H*(small?.61:page===0?.69:.763)/d[8]);
+const small=W<=760,scale=zoom*Math.min((small?.94:page===0?.939:labels?.665:.936)*W/d[7],H*(small?.61:page===0?.69:.763)/d[8]);
 const center=d[6],right=[cos(yaw),0,-sin(yaw)],dir=[sin(yaw)*cos(elev),sin(elev),cos(yaw)*cos(elev)],up=cross(dir,right);
-let ty=H*(page===0?.49:.532);
+let ty=H*(page===0?.493:.535);
 const project=a=>{let v=sub(a,center);return [W*.5+dot(v,right)*scale,ty-dot(v,up)*scale]};
-gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+if(gl){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 for(let [k,x] of Object.entries({right,up,dir,origin:center}))gl.uniform3fv(uniforms[k],x);
 gl.uniform2f(uniforms.sc,2*scale/W,2*scale/H);gl.uniform2f(uniforms.pan,0,1-2*ty/H);
+}
 const visible=n=>{
  if(cut&&[2,41,53,64,77,78].includes(n)||!liquid&&[4,5,6,7,28,47,54,65,79].includes(n)||!wire&&[20,21,70,83].includes(n)||!lid&&[22,30].includes(n))return false;
  if(page===0)return true;
  if(page===1||page===7)return n<=31||[33,34,35,36].includes(n);
- if(page===2)return n>=35&&n<=51;
+ if(page===2)return (n>=35&&n<=51)||n===88;
  if(page===3)return n>=50&&n<=61||n===85;
  if(page===4)return n>=60&&n<=74;
- if(page===5)return n>=62&&n<=83&&n!==82;
- return n>=35&&n!==85
+ if(page===5)return (n>=62&&n<=83&&n!==82)||n===89;
+ return n>=40&&n!==85
 };
-for(let trans of [false,true]){
+if(!gl)renderCPU(cv,project,dir,visible,lid,dpr);else for(let trans of [false,true]){
  gl.depthMask(!trans);
  for(let m of meshes){
  if(!visible(m.code)||((m.mat[2]||1)<1)!==trans)continue;
  gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);for(let i=0;i<2;i++){gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i);gl.enableVertexAttribArray(i)}
- gl.uniform4f(uniforms.color,...m.rgb,(m.mat[2]||1)*(m.m==='fill'?.67:1));gl.uniform1f(uniforms.metal,m.mat[1]);
+ gl.uniform4f(uniforms.color,...m.rgb,(m.mat[2]||1)*(m.m==='fill'?.93:1));gl.uniform1f(uniforms.metal,m.mat[1]);
  gl.uniform3f(uniforms.offset,0,m.code===22?(lid===2?5.964:4.949):0,0);gl.drawArrays(gl.TRIANGLES,0,m.count);
  }}
 const F=small?11:Math.min(W*.0144,H*.0265),pad=small?9:W*.032,span=small?.148*W:W*.175;
@@ -522,6 +557,8 @@ if(labels&&!drag&&page!==0){
  })
  }}
 svg.innerHTML=markup;
+ if(page===0)svg.querySelectorAll?.('[data-jump]').forEach(b=>{b.onclick=()=>reset(+b.dataset.jump);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reset(+b.dataset.jump)}}});
+
 $('#lid').hidden=![0,1,7].includes(page);$('#wire').hidden=![0,1,3,4,5,6,7].includes(page);
 $('#flows').setAttribute('aria-pressed',String(wireFlow));
 $('#lid').textContent=['แสดงฝา','ยกฝา','ซ่อนฝา'][lid];
