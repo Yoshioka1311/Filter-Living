@@ -10,10 +10,10 @@
 @media (max-width:1040px){header{flex-wrap:wrap;justify-content:center;padding:9px 11px;gap:4px}nav{width:100%;justify-content:space-between}#routing{padding:6px 12px}footer{padding:8px 13px}#choices{gap:3px}}
 @media (max-width:760px){header{justify-content:start;padding:8px 10px;gap:7px}nav{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;gap:3px}nav button{font-size:12px;background:#e5efed;padding:.39em .15em}#intro{top:8px}#desc{font-size:12px;line-height:1.38;margin-top:3px}h2{font-size:19px}#download{position:absolute;top:7px;right:10px;z-index:6;font-size:12px}#choices strong{display:none}#choices button{font-size:12px;padding:.41em .68em}#tools button{padding:.41em .48em;font-size:12px}#tools{overflow:auto}footer{justify-content:center;gap:5px;flex-wrap:wrap;padding:5px}#state{font-size:12px;text-align:center}#note{font-size:11px;bottom:5px}#note span:last-child{display:none}#legend{max-width:99%}#zoom button{font-size:16px}#routing{padding:6px}#page{margin-right:.51em}#tools{gap:3px}#choices{overflow:auto;max-width:100%}}
 @media(max-height:600px){#desc,#note,#tip{display:none}#intro h2{font-size:17px}header,footer,#routing{padding:4px 8px}h1{font-size:16px}nav button,#tools button,#choices button{font-size:11px;padding:3px 7px}#intro{top:4px}#download{font-size:10px}}
-@media (prefers-reduced-motion:reduce){#overlay .pulse{animation:none}}</style></head><body>
+@media (prefers-reduced-motion:reduce){#overlay .pulse{animation:none}}#routing{flex-wrap:wrap;justify-content:space-between;gap:6px}#choices button{padding:.52em .68em;font-size:clamp(12px,.96vw,19px)}#state{font-size:clamp(12px,1vw,18px)}@media(max-width:1150px){#routing{justify-content:center}}@media(max-width:760px){#choices{display:grid;grid-template-columns:repeat(4,1fr);width:100%}#choices button{padding:.26em .15em;font-size:11px}#choices button:last-child{grid-column:span 2}#state{font-size:11px}}@media(max-width:1380px){#tip{display:none}}@media(max-width:760px){#tools{flex-wrap:wrap;justify-content:center}#tools button{padding:.25em .42em;font-size:11px}}@media(max-height:530px){#tools{flex-wrap:nowrap;justify-content:flex-start}#routing,footer{gap:2px;padding:2px}nav button,#tools button,#choices button{font-size:10px}}</style></head><body>
 <header><h1><svg viewBox="0 0 48 48"><path d="M20 42Q-4 36 4 10Q25 13 25 37L11 20Z" fill="#259b78"/><path d="M23 25Q21 5 44 2Q48 29 27 31L39 10Z" fill="#075f55"/><path d="M28 36L34 45" stroke="#075f55" stroke-width="3"/></svg>Living Filter</h1><nav></nav><div id="tag">WATER TREATMENT   /   03</div></header>
 <main><canvas id="scene"></canvas><svg id="overlay" xmlns="http://www.w3.org/2000/svg"></svg><div id="intro"><h2><span id="page"></span><span id="heading"></span></h2><p id="desc"></p></div><div id="note"><span id="legend"></span><span>แบบจำลอง • ไม่ระบุมาตราส่วน</span></div></main>
-<div id="routing"><div id="choices" role="group" aria-label="จำลองผลการตรวจ"><strong>จำลองผลตรวจ</strong><button data-mode="0">รอตรวจ</button><button data-mode="1">ผ่านเกณฑ์</button><button data-mode="2">ไม่ผ่านเกณฑ์</button><button data-mode="3">สูบกลับ</button></div><div id="state" aria-live="polite"></div><button id="download">↓  โมเดล GLB</button></div><footer><div id="tools"><button id="flows">ทางไหล</button><button id="lid">ยกฝา</button><button id="cut">เปิดผนัง</button><button id="liquid">น้ำในถัง</button><button id="wire">สายไฟ</button><button id="labels">ป้ายกำกับ</button></div><span id="tip">ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม</span><div id="zoom"><button id="minus" aria-label="ซูมออก">−</button><button id="reset" style="font-size:15px">คืนมุม</button><button id="plus" aria-label="ซูมเข้า">+</button></div></footer>
+<div id="routing"><div id="choices" role="group" aria-label="จำลองปั๊มและการตรวจ"><button data-mode="4">P2 · 01→02</button><button data-mode="5">P3 · 02→03</button><button data-mode="6">P4 · 03→04</button><button data-mode="0">รอตรวจ</button><button data-mode="1">P5 · ผ่าน</button><button data-mode="2">P5 · ไม่ผ่าน</button><button data-mode="3">P1 · สูบกลับ</button></div><div id="state" aria-live="polite"></div><button id="download">↓  โมเดล GLB</button></div><footer><div id="tools"><button id="front">มองตรง</button><button id="flows">ทางไหล</button><button id="lid">ยกฝา</button><button id="cut">เปิดผนัง</button><button id="liquid">น้ำในถัง</button><button id="wire">สายไฟ</button><button id="labels">ป้ายกำกับ</button></div><span id="tip">ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม</span><div id="zoom"><button id="minus" aria-label="ซูมออก">−</button><button id="reset" style="font-size:15px">คืนมุม</button><button id="plus" aria-label="ซูมเข้า">+</button></div></footer>
 <script id="model">'use strict';
 const PI=Math.PI, sin=Math.sin,cos=Math.cos, add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.max(.0000001,Math.hypot(...a))),X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const mats={steel:['c0ced7',1],trim:['ebf2f6',1],dull:['90a6b4',1],gun:['43576b',.65],rubber:['182939',0],case:['f4fafb',.22],seal:['136c71',.26],copper:['ef874e',.8],oil:['ffb626',.3,.84],honey:['ffaf13',.35],fill:['4fc5e7',.1,.26],surface:['4ec9e6',.1,.4],sludge:['805339',0],orange:['f79438',.1],food:['769846',0],water:['168dbb',.1],signal:['08ada7',.2],power:['ee6b30',.1],return:['00a783',.28],pump:['1d6176',.52],stop:['d14435',.35],shadow:['30576a',0,.11]};
@@ -107,11 +107,10 @@ box('steel',4.22,4.98,-1.27,1.96,.12,.62);box('steel',5.16,4.66,-1.27,.14,.61,.6
 cyl('gun',3.52,4.93,-1.27,.226,.58);cyl('signal',3.52,4.76,-1.27,.268,.27);cyl('rubber',3.52,4.59,-1.27,.214,.09);
 cyl('trim',3.52,5.09,-1.27,.29,.1,Y,6);cyl('gun',3.52,5.29,-1.27,.1,.17);
 for(let i=0;i<3;i++)path('signal',arc(t=>[3.52+(.16+i*.08)*cos(t*PI*2),4.39-.245*i,-1.27+(.16+i*.08)*sin(t*PI*2)],28),.016,6);
-g('12 Water outlet');
-hose('steel',[[3.63,2.07,1.3],[3.63,3.63,1.3],[6.51,3.63,1.3]],.235,.61,28);
-cyl('gun',6.52,3.63,1.3,.19,.02,X);
-for(let x of [4.82,5.18,6.41])cyl('dull',x,3.63,1.3,.32,.125,X);
-cyl('gun',3.63,2.09,1.3,.29,.13);arrow('water',[5.45,3.63,1.56],[6.41,3.63,1.56],.044);
+g('12 Screened pickup to P2');
+hose('steel',[[3.62,1.62,1.3],[3.62,2.16,1.3],[5.58,2.16,1.3]],.19,.26,24);
+for(let x of [4.86,5.16])cyl('gun',x,2.16,1.3,.29,.12,X);
+cyl('dull',3.62,1.65,1.3,.26,.34);for(let i=0;i<4;i++)cyl('gun',3.62,1.5+.09*i,1.3,.28,.032);
 g('13 Disc drive and support');
 const dx=-.38,dy=4.91,dz=.05;
 box('dull',.77,4.82,0,.97,.14,5.73);box('gun',.84,5.02,dz,.78,.28,.87);
@@ -176,21 +175,11 @@ g('30 Extra supports');
 for(let x of [-4.53,4.53])for(let z of [-2.81,2.81]){cyl('dull',x,5.84,z,.052,2);cyl('gun',x,4.92,z,.108,.14)}
 
 // Assembly coordinates in illustrative units; the original grease separator is a subassembly.
-const t1=p=>add(mul(p,.7),[-13.5,6.45,0]);
+const t1=([x,y,z])=>[x*.7-13.5,y*3.89/4.8,z*3.89/4.8];
 for(let mesh of meshes)for(let i=0;i<mesh.v.length;i+=6) {
- let p=t1(mesh.v.slice(i,i+3));for(let k=0;k<3;k++)mesh.v[i+k]=p[k];
+ let p=t1(mesh.v.slice(i,i+3));let n=unit([mesh.v[i+3]/.7,mesh.v[i+4]*4.8/3.89,mesh.v[i+5]*4.8/3.89]);for(let k=0;k<3;k++){mesh.v[i+k]=p[k];mesh.v[i+3+k]=n[k]}
 }
 Object.assign(mats,{cement:['adaea6',.03],lime:['c5c9bf',.06],sand:['e1be80',.025],bagasse:['eabd58',0],coir:['a36636',0],rock:['8e9899',.14],rock2:['687780',.04],v1:['129367',.16],v2:['ed702d',.18],pipe:['178dc1',.2],leaf1:['6bab35',.04],leaf2:['3c872d',0],leaf3:['195c31',0],leaf4:['a5c844',0],root:['d0a05e',.03],charcoal:['1d3f48',.33],mist:['cce2df',.04],gold:['ffd968',.15],film:['7ccfdb',.02,.16]});
-const FL=-.08;
-function stand(x,y,w,d){
- box('gun',x,y-.102,0,w,.2,d);
- if(y<.3)return;
- for(let a of sides)for(let b of sides){
- let xx=x+a*(w/2-.19),zz=b*(d/2-.18);
- box('dull',xx,y/2-.1,zz,.19,y-.1,.19);box('gun',xx,0,zz,.51,.13,.48)
- }
- for(let i of sides){box('dull',x,.35,i*(d/2-.2),w-.24,.127,.138);box('dull',x+i*(w/2-.19),.35,0,.126,.126,d-.24)}
-}
 function tank(x,y,w,d,h,id,front,z=0){
  g(id);box('steel',x,y,z,w,.16,d);
  for(let a of sides){
@@ -215,14 +204,14 @@ function granite(x,y,z,w,h,d,n){
  let size=.07+rand()*.14;let center=[x+(rand()-.5)*(w-.28),y+h*rand(),z+(rand()-.5)*(d-.3)];
  rod(['rock','rock2','dull','cement'][i%4],center,add(center,[rand()*.09,.12+rand()*.075,rand()*.12]),size,6,size*.71)
  }}
-g('32 Elevated frame');stand(-13.5,6.45,7.61,4.28);stand(-5.42,4.19,5.55,4.49);stand(1.92,2.05,5.99,4.5);
-for(let s of sides){let x=-13.5+3.53*s;rod('dull',[x,.25,1.91],[-13.5,3.52,1.91],.058,8)}
-standSupport();function standSupport(){for(let z of [-1.52,-.65]){box('gun',-17.61,6.367,z,1.35,.166,.38)}}
-box('gun',-13.75,6.36,-3.17,2.25,.19,2.1);box('dull',-13.75,5.99,-2.239,1.9,.63,.17);
-g('33 Inlet line');hose('pipe',[[-19.92,10.482,.455],[-18.32,10.482,.455]],.14);
-arrow('water',[-19.87,10.5,.66],[-19.08,10.5,.66],.043);meter(-19.05,10.48,.455,'34 FM01 Inlet flow');
-g('35 Gravity feed to filter');hose('pipe',[[-9.01,8.991,.91],[-5.46,8.991,.91],[-5.46,8.39,.91]],.159,.37,16);
-meter(-8.87,8.991,.91,'36 FM02 Filter feed');
+g('32 Common support slab');
+box('mist',-1.01,-.159,-.64,39.24,.318,11.92);box('dull',-1.01,-.363,-.64,39.31,.126,11.96);
+for(let x=-20;x<19;x+=2)box('trim',x,-.006,-.64,.015,.007,11.83);
+for(let z=-6;z<6;z+=2)box('trim',-1.01,-.006,z,39.12,.007,.015);
+const rawLine=[[-19.92,4.668,.527],[-18.29,4.668,.527]];
+g('33 Inlet line');hose('pipe',rawLine,.149);
+arrow('water',[-19.97,4.705,.71],[-19.37,4.705,.71],.036);
+meter(-19.16,4.668,.527,'34 FM01 Inlet flow');
 tank(-5.42,4.26,5.23,4.22,4.02,'40 Media housing','41 Media front');
 g('42 Distribution manifold');
 hose('water',[[-5.46,8.41,.91],[-5.46,8.33,.91],[-5.46,8.33,0]],.137);
@@ -253,8 +242,6 @@ for(let x of [-7.14,-5.62,-4.09]){cyl('dull',x,4.635,0,.127,3.57,Z);for(let i=0;
 for(let x of [-6.85,-4.04]){arrow('water',[x,7.76,2.154],[x,6.49,2.154],.058);arrow('water',[x,6.26,2.154],[x,5.09,2.154],.058)}
 g('49 LF02 head observation');
 for(let i of [0,1]){let x=-7.69+i*.38;let y=i?4.63:7.94;hose('dull',[[x,y,-1.84],[x,y,-2.39],[x,8.97,-2.39]],.068);cyl('water',x,8.105,-2.39,.074,i?.38:.92)}
-g('50 Interstage pipe');hose('pipe',[[-2.86,4.621,.57],[-.21,4.621,.57],[-.21,4.2,.57]],.14,.31);
-meter(-1.982,4.62,.57,'51 FM03 Vetiver feed');
 tank(1.92,2.119,5.73,4.23,2.489,'52 Vetiver bed','53 Vetiver front');
 g('54 Vetiver water');fluid(1.92,2.251,0,5.43,1.864,4.037);
 g('55 Vetiver substrate');box('rock2',1.92,2.435,0,5.41,.34,4.04);granite(1.92,2.49,0,5.36,.12,3.88,176);
@@ -275,13 +262,8 @@ for(let j=0;j<2;j++)for(let i=0;i<4;i++){
  }}
 g('59 Root-bed feed');for(let z of [-.936,.915])box('dull',1.92,4.242,z,5.61,.08,.306);
 for(let x of [-.12,1.64,3.32])arrow('water',[x,3.28,1.715],[x+1.26,3.28,1.715],.049);
-g('60 Sample feed');hose('pipe',[[4.116,3.109,1.23],[4.116,4.029,1.23],[7.987,4.029,1.23],[7.987,3.392,1.23]],.136,.23);
-meter(5.84,4.03,1.23,'61 FM04 Chamber feed');
-
 const cx=9.275;
-g('62 Concrete base');cyl('gun',cx,.119,0,2.48,.24,Y,64);
-for(let x of sides)for(let z of sides)box('gun',cx+x*1.22,.59,z*1.22,.44,.91,.44);
-cyl('cement',cx,1.061,0,2.431,.262,Y,72);
+g('62 Concrete base');cyl('cement',cx,.113,0,2.43,.226,Y,72);
 function ring(y1,y2,ri,ro,material){
  for(let i=0;i<72;i++){
  let a=2*PI*i/72,b=2*PI*(i+1)/72;
@@ -292,8 +274,8 @@ function ring(y1,y2,ri,ro,material){
  for(let y of [y1,y2])quad('lime',at(a,y,ri),at(b,y,ri),at(b,y,ro),at(a,y,ro));
  if(!cutface)for(let v of [a,b])quad('lime',at(v,y1,ri),at(v,y2,ri),at(v,y2,ro),at(v,y1,ro))
  }}
-ring(1.181,3.741,2.146,2.42,'cement');ring(3.72,3.89,2.095,2.471,'lime');ring(1.22,1.36,2.137,2.452,'lime');
-g('65 Quality sample');cyl('fill',cx,2.189,0,2.14,1.976,Y,68);cyl('surface',cx,3.174,0,2.131,.028,Y,68);
+ring(.22,3.741,2.146,2.42,'cement');ring(3.72,3.89,2.095,2.471,'lime');ring(.17,.312,2.137,2.452,'lime');
+g('65 Quality sample');cyl('fill',cx,1.7,0,2.14,2.948,Y,68);cyl('surface',cx,3.174,0,2.131,.028,Y,68);
 g('66 Sensor beam');box('trim',cx,3.982,.018,4.94,.157,.58);box('dull',cx,3.98,-1.102,.16,.142,2.318);
 for(let i=0;i<3;i++){
  const x=8.422+i*.94;
@@ -311,44 +293,93 @@ box('case',9.43,4.548,-2.54,2.044,1.748,.116);
 box('charcoal',9.43,4.806,-2.447,1.69,.761,.075);
 for(let i=0;i<8;i++)box('signal',8.812+i*.17,4.7,-2.393,.089,.08+.34*rand(),.061);
 for(let s of sides)cyl(s===1?'stop':'seal',9.43+s*.421,4.011,-2.418,.144,.112,Z);
-g('72 V1 and V2 manifold');cyl('gun',11.953,1.864,0,.16,1.196,X);cyl('trim',11.685,1.864,0,.274,.236,X);cyl('gun',12.423,1.864,0,.204,.58,Y);
+
+g('85 LF02 Temperature and level');box('dull',-1.445,2.565,-2.476,.155,5.13,.154);
+box('case',-1.445,4.64,-2.464,1.381,1.439,.63);box('charcoal',-1.445,4.8,-2.123,1.117,.666,.05);
+box('signal',-1.445,4.8,-2.083,.853,.373,.044);
+hose('signal',[[-1.455,4.27,-2.296],[-1.455,4.21,-2.296],[-.519,4.21,-2.296],[-.519,4.21,-.48],[-.519,2.98,-.48]],.042,.2);
+cyl('steel',-.519,2.822,-.48,.074,.676);
+const y2=y=>.08+(y-4.26)*3.81/4.02;
+const y3=y=>y<4.244?.08+(y-2.119)*3.27/2.125:3.35+y-4.244;
+for(let mesh of meshes){
+ const id=parseInt(mesh.name);if(!(id>=40&&id<=49||id>=52&&id<=59))continue;
+ for(let i=0;i<mesh.v.length;i+=6){
+ let h=mesh.v[i+1],k=id<=49?3.81/4.02:h<4.244?3.27/2.125:1;
+ mesh.v[i+1]=Math.max(0,id<=49?y2(h):id===52||id===53?.08+(h-2.119)*3.81/2.489:y3(h));
+ if (id===40&&h<4.2)mesh.v[i+1]=0;
+ let norm=unit([mesh.v[i+3],mesh.v[i+4]/k,mesh.v[i+5]]);
+ for(let j=0;j<3;j++)mesh.v[i+3+j]=norm[j];
+ }}
+// The dry transfer pumps share the same service aisle. P1 stays inside the reject vessel.
+Object.assign(mats,{motor:['157383',.38],shaft:['274859',.55],flash:['f6ab3d',.32],off:['91a7ac',.33],rail:['548285',.34],active:['28de99',.21]});
+const pumps=[null,[16.58,.659,-2.39],[-8.96,.656,2.91],[-1.94,.656,2.91],[5.79,.656,2.91],[12.625,.656,2.91]];
+const flowPaths=[null,null,
+[[-9.595,1.75,1.054],[-9.293,1.75,1.054],[-9.293,.656,1.054],[-9.293,.656,2.91],[-8.96,.656,2.91],[-8.96,4.662,2.91],[-8.96,4.662,.91],[-5.46,4.662,.91],[-5.46,y2(8.41),.91]],
+[[-2.82,y2(4.624),.57],[-2.332,y2(4.624),.57],[-2.332,.656,.57],[-2.332,.656,2.91],[-1.94,.656,2.91],[-1.94,4.662,2.91],[-1.94,4.662,.07],[-.382,4.662,.07],[-.382,3.54,.07]],
+[[4.284,1.31,1.23],[5.344,1.31,1.23],[5.344,.656,1.23],[5.344,.656,2.91],[5.79,.656,2.91],[5.79,4.662,2.91],[5.79,4.662,1.23],[7.99,4.662,1.23],[7.99,3.466,1.23]],
+[[11.014,1.086,.03],[12.087,1.086,.03],[12.087,.656,.03],[12.087,.656,2.91],[12.625,.656,2.91],[12.625,4.662,2.91],[12.625,4.662,0],[13.031,4.662,0]]
+];
+function dryPump(id) {
+ const [x,y,z]=pumps[id],p=flowPaths[id];g((90+id)+' P'+id+' transfer pump');
+ box('shaft',x,.092,z-.171,1.324,.176,1.723);box('steel',x,.22,z-.171,1.17,.122,1.46);
+ for(let s of sides)for(let k of sides)cyl('gun',x+s*.518,.31,z-.17+k*.633,.064,.06,Y,6);
+ cyl('motor',x,y,z-.441,.403,.871,Z,32);
+ for(let i=0;i<12;i++){let a=i*PI/6;cyl('dull',x+.391*cos(a),y+.391*sin(a),z-.469,.029,.724,Z,6)}
+ cyl('rubber',x,y,z-.909,.408,.113,Z,24);
+ cyl('trim',x,y,z+.018,.514,.181,Z,30);cyl('motor',x,y,z+.19,.496,.287,Z,32);
+ cyl('shaft',x,y,z+.36,.414,.098,Z,32);cyl('flash',x,y,z+.43,.298,.061,Z,26);
+ cyl('gun',x,y,z+.48,.173,.077,Z,6);
+ for(let i=0;i<6;i++){let a=i*PI/3;cyl('trim',x+.359*cos(a),y+.359*sin(a),z+.431,.041,.056,Z,6)}
+ box('charcoal',x+.268,1.063,z-.441,.45,.315,.444);
+ cyl('trim',x,1.205,z,.193,.081);
+ g((100+id)+' Discharge and suction P'+id);
+ hose('pipe',p,.125,.157,14);
+ for(let a of [1.49,2.03,4.003])cyl('dull',x,a,z,.176,.12);
+ cyl('gun',x,1.777,z,.207,.389,Y,8);
+ cyl('flash',x,1.775,z,.217,.088,Y,8);
+ arrow('water',[x+.18,2.34,z],[x+.18,3.354,z],.05);
+ g((110+id)+' Dry-side lead P'+id);
+ hose('rubber',[[x+.45,1.074,z-.464],[x+.57,1.074,z-.464],[x+.57,.126,z-.464],[x+.57,.126,-3.32]],.037,.14);
+}
+for(let n=2;n<=5;n++)dryPump(n);
+g('50 Vetiver supply');cyl('dull',-.382,3.545,.07,.171,.116);
+g('60 Screened pickup P4');cyl('gun',4.333,1.31,1.23,.221,.43,X);
+g('72 Chamber takeoff and splitter');cyl('gun',11.166,1.086,.03,.242,.39,X);cyl('trim',11.658,1.086,.03,.244,.123,X);cyl('gun',13.04,4.662,0,.208,.435,Z);
+meter(-7.407,4.662,.91,'36 FM02 Filter feed');
+meter(-1.178,4.662,.07,'51 FM03 Vetiver feed');
+meter(6.793,4.662,1.23,'61 FM04 Chamber feed');
 const branches=[];
 for(let s of [1,-1]){
  let ok=s===1,m=ok?'v1':'v2',z=s*2.497;
- let line=[[12.42,1.862,0],[12.42,1.862,z],[15.671,1.862,z],[15.671,1.471,z]];
+ let line=[[13.031,4.662,0],[13.031,4.662,z],[15.671,4.662,z],[15.671,3.869,z]];
  branches.push(line);
- g(ok?'73 V1 holding line':'74 V2 reject line');hose(m,line,.143,.381,16);
- cyl('dull',13.353,1.862,z,.248,.649,X,8);
- for(let x of [13.02,13.685])cyl('gun',x,1.862,z,.212,.119,X,12);
- box('gun',13.353,2.218,z,.563,.562,.5);box(m,13.353,2.546,z,.61,.124,.548);
- cyl('trim',13.353,2.696,z,.106,.189);
- hose('rubber',[[13.353,2.771,z],[13.353,2.954,z],[12.243,2.954,z],[12.243,2.954,-3.24],[10.06,2.954,-3.24],[10.06,4.15,-3.24]],.034);
- arrow(m,[14.017,2.132,z],[15.139,2.132,z],.049);
- tank(15.73,.081,3.644,3.419,1.292,ok?'75 Holding tank':'76 Reject tank',ok?'77 Holding panel':'78 Reject panel',z);
- g('79 Reservoir water');fluid(15.73,.192,z,3.355,.73,3.24);
- g('80 Outlet band');box(m,15.73,1.384,z+1.72,3.63,.104,.119);box(m,15.73,.228,z+1.72,3.62,.128,.134);
+ g(ok?'73 V1 holding line':'74 V2 reject line');hose(m,line,.143,.235,16);
+ cyl('dull',13.866,4.662,z,.248,.649,X,8);
+ for(let x of [13.526,14.196])cyl('gun',x,4.662,z,.216,.119,X,12);
+ box('gun',13.866,5.017,z,.563,.562,.5);box(m,13.866,5.346,z,.61,.124,.548);
+ cyl('trim',13.866,5.492,z,.106,.189);
+ g('115 Actuator leads');
+ hose('rubber',[[13.866,5.58,z],[13.866,5.823,z],[12.243+.08*s,5.823,z],[12.243+.08*s,5.823,-3.24],[10.06,5.823,-3.24],[10.06,4.15,-3.24]],.034);
+ tank(15.73,.08,3.644,3.419,3.81,ok?'75 Holding tank':'76 Reject tank',ok?'77 Holding panel':'78 Reject panel',z);
+ g('79 Reservoir water');fluid(15.73,.182,z,3.355,ok?2.329:1.988,3.24);
+ g('80 Outlet band');box(m,15.73,3.896,z+1.72,3.63,.109,.119);box(m,15.73,.228,z+1.72,3.62,.128,.134);
 }
 g('81 P1 submersible pump');
-const px=16.602,pz=-2.39;
-box('gun',px,.292,pz,.915,.154,.878);
-cyl('pump',px,.543,pz,.377,.53);
-for(let j=0;j<3;j++)cyl('rubber',px,.373+j*.088,pz,.4,.043);
-cyl('trim',px,.832,pz,.396,.076);cyl('gun',px,.95,pz,.181,.218);
-g('82 Return loop');
-const loop=[[px,.958,pz],[px,1.856,pz],[px,1.856,-5.57],[-5.595,1.856,-5.57],[-5.595,9.625,-5.57],[-5.595,9.625,-1.205],[-5.595,8.489,-1.205]];
-g('89 Pump riser');hose('v2',loop.slice(0,3).concat([[14.4,1.856,-5.57]]),.123,.462,16);
-g('82 Return loop');cyl('v2',5.91,1.856,-5.57,.123,16.98,X,16);
-g('88 Refeed to media');hose('v2',[[-2.58,1.856,-5.57],...loop.slice(3)],.123,.462,16);g('82 Return loop');
-for(let x of [12.6,6.5,.3])arrow('v2',[x+.64,2.129,-5.57],[x-.64,2.129,-5.57],.063);
-arrow('v2',[-5.72,5.86,-5.57],[-5.72,7.31,-5.57],.068);
-g('83 Pump cabling');hose('rubber',[[px+.21,.692,pz],[px+.21,1.64,pz],[px+.21,1.64,-4.623],[10.19,1.64,-4.623],[10.19,4.203,-4.623],[10.19,4.203,-3.03]],.043,.219);
-g('84 Return flow meter');meter(5.182,1.856,-5.57,'84 FM05 Pump discharge');
-g('85 LF02 Temperature and level');box('dull',-1.445,3.539,-2.476,.155,6.98,.154);
-box('case',-1.445,6.116,-2.464,1.381,1.439,.63);box('charcoal',-1.445,6.289,-2.123,1.117,.666,.05);
-box('signal',-1.445,6.28,-2.083,.853,.373,.044);
-hose('signal',[[-1.455,5.55,-2.296],[-1.455,5.09,-2.296],[-.519,5.09,-2.296],[-.519,5.09,-.48],[-.519,3.66,-.48]],.042,.2);
-cyl('steel',-.519,3.469,-.48,.074,.676);
-g('86 Return supports');for(let x of [-5.6,2.7,11,16.5]){box('dull',x,.879,-5.583,.106,1.72,.106);box('gun',x,.056,-5.583,.359,.113,.359)}
+const px=16.58,pz=-2.39;
+box('gun',px,.299,pz,1.03,.181,.967);
+cyl('pump',px,.754,pz,.437,.785);
+for(let j=0;j<4;j++)cyl('rubber',px,.42+j*.097,pz,.462,.046);
+cyl('flash',px,.953,pz,.463,.103);cyl('gun',px,1.127,pz,.29,.211);
+const loop=[[px,1.115,pz],[px,4.57,pz],[px,4.57,-5.57],[-5.595,4.57,-5.57],[-5.595,4.57,-1.12],[-5.595,3.956,-1.12]];
+flowPaths[1]=loop;
+g('89 P1 discharge');hose('v2',loop.slice(0,3).concat([[14.4,4.57,-5.57]]),.123,.37,16);
+g('82 Return loop');cyl('v2',5.91,4.57,-5.57,.123,16.98,X,16);
+g('88 Refeed to media');hose('v2',[[-2.58,4.57,-5.57],...loop.slice(3)],.123,.396,16);g('82 Return loop');
+for(let x of [12.6,7.22,.3])arrow('v2',[x+.64,4.821,-5.57],[x-.64,4.821,-5.57],.057);
+g('83 Pump cabling');hose('rubber',[[px+.21,.92,pz],[px+.21,4.213,pz],[px+.21,4.213,-4.623],[10.19,4.213,-4.623],[10.19,4.203,-3.03]],.043,.219);
+meter(4.781,4.57,-5.57,'84 FM05 Return flow');
+g('86 Pipe supports');for(let x of [-5.24,2.7,10.82,16.27]){box('dull',x,2.249,-5.583,.11,4.49,.11);box('gun',x,.056,-5.583,.359,.11,.359)}
+g('116 Cable duct');box('shaft',2.5,.132,-3.32,21.88,.116,.118);box('shaft',9.41,1.876,-3.32,.118,3.49,.12);
 </script><script>
 const $=q=>document.querySelector(q),params=new URLSearchParams(location.search),sheet=params.has('sheet');
 if(sheet)document.body.classList.add('sheet');
@@ -384,7 +415,7 @@ for(let n of 'right up dir origin offset sc pan color metal'.split(' '))uniforms
 }
 for(let m of meshes){if(gl){m.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.v),gl.STATIC_DRAW);m.count=m.v.length/6;}m.code=parseInt(m.name);let c=parseInt(m.mat[0],16);m.rgb=[(c>>16)/255,((c>>8)&255)/255,(c&255)/255];m.v=new Float32Array(m.v)}
 function packGLB(){
-const json={asset:{version:"2.0",generator:"Living Filter 02 | Concept geometry, arbitrary proportions"},scenes:[{nodes:[],name:"Living Filter / Full treatment line"}],scene:0,nodes:[],meshes:[],materials:[],buffers:[{byteLength:0}],bufferViews:[],accessors:[]};
+const json={asset:{version:"2.0",generator:"Living Filter 03 | Concept geometry, arbitrary proportions"},scenes:[{nodes:[],name:"Living Filter / Single level pump system"}],scene:0,nodes:[],meshes:[],materials:[],buffers:[{byteLength:0}],bufferViews:[],accessors:[]};
 const bins=[],names={},mids={};let cursor=0;
 for(const [name,mat] of Object.entries(mats)){
 const num=parseInt(mat[0],16),f=[num>>16,(num>>8)&255,num&255].map(v=>(v/255)**2.2);
@@ -399,7 +430,7 @@ json.accessors.push(a);return json.accessors.length-1;
 for(const part of meshes){let m={...part};
 const id=parseInt(m.name);if([2,41,53,64,77,78].includes(id)){m.m='shellCutaway';if(!mids[m.m]){mids[m.m]=json.materials.length;json.materials.push({name:m.m,alphaMode:'BLEND',doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[.45,.65,.7,.045],metallicFactor:.25,roughnessFactor:.41}})}}
 if(!names[m.name]){
- let i=json.nodes.length;json.scenes[0].nodes.push(i);json.nodes.push({name:m.name,mesh:i,scale:[.1,.1,.1],translation:[0,id===22?.5964:0,0]});
+ let i=json.nodes.length;json.scenes[0].nodes.push(i);json.nodes.push({name:m.name,mesh:i,scale:[.1,.1,.1],translation:[0,id===22?.6904:0,0]});
  names[m.name]={name:m.name,primitives:[]};json.meshes.push(names[m.name])
 }
 const p=[],n=[];for(let i=0;i<m.v.length;i+=6){p.push(...m.v.slice(i,i+3));n.push(...m.v.slice(i+3,i+6))}
@@ -412,37 +443,17 @@ function U(o,v){dv.setUint32(o,v,true)}
 U(0,0x46546c67);U(4,2);U(8,total);U(12,jl);U(16,0x4e4f534a);raw.fill(32,20,20+jl);raw.set(bytes,20);U(20+jl,cursor);U(24+jl,0x004e4942);
 let off=28+jl;for(let b of bins){raw.set(b,off);off+=b.length}if(off!==total)throw Error('Incomplete GLB');
 return raw}
-const data=[
-['ภาพรวม','ระบบบำบัดน้ำแบบหมุนเวียน','ถัง 01–04 เชื่อมต่อด้วยระดับน้ำที่ลดหลั่นกัน เลือกผลตรวจจำลองเพื่อดูเส้นทางน้ำ','M1 หมุนจานแยกไขมัน  ·  น้ำไหลผ่านชั้นกรองและรากแฝก  ·  P1 ใช้เฉพาะตอนส่งน้ำกลับ',-.22,.34,[-1.06,5.48,-.67],40.1,17.12,0,[]],
-['01 ดักไขมัน','ดักเศษอาหารและแยกน้ำมัน','น้ำผ่านตะแกรง ไขมันลอยขึ้นติดผิวจาน ส่วนน้ำลอดใต้แผ่นกั้นไปถัง 02','FM01 วัดน้ำเข้า  ·  M1 ขับจานหมุน  ·  ฮีตเตอร์แขวนที่ปากถัง',-.54,.34,[-13.65,8.84,-.26],12.59,8.01,0,[
-[0,[-19.05,11.03,.455],'FM01 · น้ำเข้า','จุดเก็บตัวอย่าง A'],[0,t1([-4.01,4.59,1.49]),'ตะแกรงสเตนเลส','ยกออกล้างได้'],[0,t1([-1.78,1.53,2.17]),'ฮีตเตอร์จุ่ม','แขวนจากด้านบน'],[1,t1([.91,5.45,.05]),'M1 · มอเตอร์','ขับจานดักน้ำมัน'],[1,t1([3.52,4.72,-1.27]),'เซนเซอร์ระดับน้ำ','วัดจากด้านบน'],[1,t1([3.63,2.08,1.3]),'ท่อส่งไปถัง 02','รับน้ำใต้ผิวน้ำ'],[1,t1([1.42,1.79,2.65]),'แผ่นกั้นไขมัน','เปิดช่องล่าง']]],
-['02 ชั้นกรอง','ถังกรองเส้นใย ทราย และกรวด','น้ำจากถังแรกและน้ำวนกลับเข้าด้านบน ผ่านชั้นกรองลงสู่ท่อรวบรวมน้ำด้านล่าง','กระบะเส้นใยถอดล้างแยกชั้นได้  ·  เทียบระดับน้ำก่อนและหลังกรองเพื่อสังเกตการอุดตัน',-.33,.32,[-5.45,6.99,-.07],10.7,8.14,0,[
-[0,[-8.87,9.56,.91],'FM02 · น้ำจากถัง 01','วัดก่อนจุดรวมทางน้ำ'],[0,[-6.96,8.29,1.12],'ท่อกระจายน้ำ','กระจายทั่วหน้ากรอง'],[0,[-6.29,6.22,2.02],'ทรายล้าง','ดักตะกอนละเอียด'],[0,[-6.44,5.27,1.98],'กรวดรองพื้น','รองชั้นทรายด้านล่าง'],[1,[-5.595,9.592,-1.37],'ทางกลับจาก P1','เข้าบนชั้นกรอง'],[1,[-4.91,7.62,2.01],'เส้นใยชานอ้อย','กระบะบน'],[1,[-4.6,7.06,2.01],'เส้นใยมะพร้าว','กระบะถัดลงมา'],[1,[-3.56,4.61,.57],'ท่อรวบรวมน้ำ','ไหลไปถัง 03']]],
-['03 หญ้าแฝก','ถังปลูกหญ้าแฝก','กระจายน้ำผ่านแนวรากใต้แผงปลูก แล้วส่งน้ำไปตรวจในถังซีเมนต์','LF02 ติดตามอุณหภูมิและระดับน้ำ  ·  เวลาพักน้ำและความหนาแน่นรากต้องทดลองกับต้นแบบ',-.32,.26,[1.86,4.75,0],10.59,7.67,0,[
-[0,[-1.445,6.11,-2.12],'LF02','สถานีวัดระหว่างบำบัด'],[0,[-1.982,5.24,.57],'FM03 · น้ำเข้าแฝก','วัดน้ำจากชั้นกรอง'],[0,[-.519,3.47,-.48],'หัววัดอุณหภูมิ','DS18B20'],[1,[3.755,6.2,.91],'หญ้าแฝกหอม','โคนอยู่เหนือผิวน้ำ'],[1,[3.878,4.06,1.23],'ท่อไปถังซีเมนต์','รับน้ำหลังผ่านราก'],[1,[2.628,3.489,.915],'แนวราก','สัมผัสน้ำในถัง'],[1,[2.351,2.52,1.66],'กรวดรองก้นถัง','รองรับราก']]],
-['04 ตรวจน้ำ','ถังซีเมนต์และจุดตรวจ B','พักน้ำหลังผ่านหญ้าแฝก เก็บค่าความขุ่นสัมพัทธ์ pH และอุณหภูมิก่อนเลือกทางออก','SEN0189 แสดงความขุ่นสัมพัทธ์  ·  การรายงานเป็น NTU ต้องสอบเทียบก่อน  ·  ค่าจำลองไม่ใช่ผลตรวจจริง',-.31,.38,[9.269,3.06,.06],10.99,7.24,0,[
-[0,[5.84,4.591,1.23],'FM04 · น้ำเข้าถัง','หลังผ่านรากแฝก'],[0,[8.421,2.48,.161],'หัววัดความขุ่น','SEN0189'],[0,[7.08,1.665,1.05],'ถังปูนซีเมนต์','พักน้ำเพื่อตรวจวัด'],[1,[9.45,4.918,-2.478],'LF03 และ LF04','แยกวงจรวัดและขับ'],[1,[10.301,2.47,0],'อุณหภูมิ','DS18B20'],[1,[9.362,2.35,0],'หัววัด pH','เก็บค่าทีละรอบ'],[1,[12.329,1.859,0],'ท่อแยกสองทาง','V1 หรือ V2']]],
-['05 คัดแยก','วาล์วและปั๊มน้ำวนกลับ','เลือกผลจำลองด้านล่างเพื่อสลับเส้นทาง ผ่านเกณฑ์เข้าถังพัก แยกน้ำรอบำบัดซ้ำไปอีกถัง','P1 อยู่ในถังรอบำบัดซ้ำเพียงจุดเดียว  ·  ท่อสีส้มกลับเข้าถัง 02 โดยตรง',-.33,.82,[13.153,2.17,-.39],14.83,11.31,0,[
-[0,[9.38,4.609,-2.44],'LF03 / LF04','ควบคุมวาล์วและปั๊ม'],[0,[12.409,1.862,-.02],'ท่อแยก','ปิดทั้งคู่เมื่อรอตรวจ'],[0,[13.353,2.398,2.497],'V1 · ผ่านเกณฑ์','แยกเข้าถังพัก'],[1,[16.603,1.87,-5.26],'ท่อส่งกลับถัง 02','ไหลออกจาก P1'],[1,[13.354,2.53,-2.49],'V2 · ไม่ผ่าน','แยกไปรอบำบัดซ้ำ'],[1,[16.601,.73,-2.39],'P1 · ปั๊มจุ่ม 12 V','สูบกลับเมื่อพร้อม'],[1,[15.745,.889,2.431],'ถังพักน้ำผ่านเกณฑ์','รอยืนยันการใช้']]],
-['ทางวนกลับ','วงจรกรองซ้ำ','P1 ส่งน้ำจากถังรอบำบัดซ้ำผ่าน FM05 กลับเข้าด้านบนถัง 02 ผ่านถัง 03 และตรวจซ้ำที่ถัง 04','แนวท่อสีส้มพาดหลังระบบ  ·  เส้นทางวนกลับข้ามถังดักไขมัน',-.102,1.26,[5.087,5.16,-.96],28.98,15.23,0,[
-[0,[-5.595,8.85,-5.57],'ท่อยกขึ้นถัง 02','กลับเข้าชั้นกรอง'],[0,[-5.46,8.33,.07],'02 · ทรายและกรวด','กรองซ้ำจากด้านบน'],[0,[1.9,4.58,0],'03 · หญ้าแฝก','ผ่านรากอีกครั้ง'],[1,[5.182,2.417,-5.57],'FM05 · น้ำวนกลับ','วัดน้ำที่ P1 ส่งกลับ'],[1,[16.602,.87,-2.389],'P1 · ถังรอบำบัดซ้ำ','ปั๊มเพียงตัวเดียว'],[1,[9.264,3.548,0],'04 · ถังซีเมนต์','ตรวจความขุ่นซ้ำ']]],
-['รางน้ำมัน','จานหมุนและรางลำเลียงด้านหลัง','ใบปาดรีดน้ำมันจากผิวจานให้ไหลตามรางลงถังเก็บแยก','วงจรแยกน้ำมันทำงานแยกจากปั๊มส่งน้ำกลับ P1',-2.38,.57,t1([-.42,3.4,-2.4]),11.83,7.77,0,[
-[0,t1([-.38,5.55,-1.41]),'ใบปาดน้ำมัน','ประกบผิวจาน'],[0,t1([-.38,5.25,-3.39]),'รางสเตนเลส','ลาดออกทางด้านหลัง'],[0,t1([-.38,1.33,-5.74]),'ถังเก็บน้ำมัน','แยกออกไปเทได้'],[1,t1([-.48,5.72,-.35]),'จานหมุน','จุ่มขอบล่างในไขมัน'],[1,t1([-.78,4.93,-1.65]),'แผ่นกันน้ำกระเด็น','ใต้ชุดใบปาด'],[1,t1([-5.92,4.9,-2.41]),'กล่องวัดค่า LF01','ติดตั้งนอกถัง']]]
-];
+const data=[["ภาพรวม","ถังระดับเดียวกัน • ระบบส่งน้ำด้วยปั๊ม","กดเลือกช่วงสูบน้ำด้านล่างเพื่อดูทางไหล หรือกดชื่อถังเพื่อดูอุปกรณ์ภายใน","P2–P5 ส่งน้ำไปข้างหน้า  ·  P1 ส่งกลับไปกรองซ้ำ  ·  FM01–05 วัดอัตราการไหล",-0.093,0.32,[-1.08,2.82,-0.38],40.86,13.3,0,[]],["01 ดักไขมัน","ดักเศษอาหารและแยกน้ำมัน","น้ำผ่านตะแกรง ไขมันลอยขึ้นติดผิวจาน ส่วนน้ำลอดใต้แผ่นกั้นไปถัง 02","FM01 วัดน้ำเข้า  ·  M1 ขับจานหมุน  ·  ฮีตเตอร์แขวนที่ปากถัง",-0.28,0.34,[-13.72,2.78,-0.22],13,8.1,0,[[0,[-19.16,5.23,0.527],"FM01 · น้ำเข้า","จุดเก็บตัวอย่าง A"],[0,[-16.307,3.7198125,1.2075208333333334],"ตะแกรงสเตนเลส","ยกออกล้างได้"],[0,[-14.746,1.2399375000000001,1.7586041666666667],"ฮีตเตอร์จุ่ม","แขวนจากด้านบน"],[1,[-12.863,4.4167708333333335,0.04052083333333334],"M1 · มอเตอร์","ขับจานดักน้ำมัน"],[1,[-11.036,3.825166666666667,-1.0292291666666669],"เซนเซอร์ระดับน้ำ","วัดจากด้านบน"],[1,[-8.96,0.66,3.37],"P2 · ส่งไปถัง 02","ดูดจากช่องหลังแผ่นกั้น"],[1,[-12.506,1.4506458333333336,2.147604166666667],"แผ่นกั้นไขมัน","เปิดช่องล่าง"]]],["02 ชั้นกรอง","ถังกรองเส้นใย ทราย และกรวด","น้ำจากถังแรกและน้ำวนกลับเข้าด้านบน ผ่านชั้นกรองลงสู่ท่อรวบรวมน้ำด้านล่าง","กระบะเส้นใยถอดล้างแยกชั้นได้  ·  เทียบระดับน้ำก่อนและหลังกรองเพื่อสังเกตการอุดตัน",-0.33,0.32,[-5.42,2.61,0.22],10.1,7.4,0,[[0,[-7.407,5.22,0.91],"FM02 · น้ำจากถัง 01","วัดก่อนจุดรวมทางน้ำ"],[0,[-6.96,3.94,1.12],"ท่อกระจายน้ำ","กระจายทั่วหน้ากรอง"],[0,[-6.29,1.94,2.02],"ทรายล้าง","ดักตะกอนละเอียด"],[0,[-6.44,1.075,1.98],"กรวดรองพื้น","รองชั้นทรายด้านล่าง"],[1,[-5.595,4.57,-1.12],"ทางกลับจาก P1","เข้าบนชั้นกรอง"],[1,[-4.91,3.27,2.01],"เส้นใยชานอ้อย","กระบะบน"],[1,[-4.6,2.7,2.01],"เส้นใยมะพร้าว","กระบะถัดลงมา"],[1,[-3.56,0.425,0.57],"ท่อรวบรวมน้ำ","รวมน้ำใต้กรวด"],[0,[-8.96,0.656,3.37],"P2 · จากถัง 01","ส่งขึ้นท่อกระจายน้ำ"],[1,[-1.94,0.656,3.37],"P3 · ไปถัง 03","รับจากท่อรวมน้ำ"]]],["03 หญ้าแฝก","ถังปลูกหญ้าแฝก","กระจายน้ำผ่านแนวรากใต้แผงปลูก แล้วส่งน้ำไปตรวจในถังซีเมนต์","LF02 ติดตามอุณหภูมิและระดับน้ำ  ·  เวลาพักน้ำและความหนาแน่นรากต้องทดลองกับต้นแบบ",-0.32,0.26,[1.92,3.37,0.25],10.59,8.84,0,[[0,[-1.445,4.8,-2.12],"LF02","สถานีวัดระหว่างบำบัด"],[0,[-1.178,5.22,0.07],"FM03 · น้ำเข้าแฝก","วัดน้ำจากชั้นกรอง"],[0,[-0.519,2.82,-0.48],"หัววัดอุณหภูมิ","DS18B20"],[1,[3.755,5.2,0.91],"หญ้าแฝก","โคนอยู่เหนือผิวน้ำ"],[1,[4.23,1.31,1.23],"ท่อดูดของ P4","รับน้ำหลังผ่านราก"],[1,[2.628,2.4,0.915],"แนวราก","สัมผัสน้ำในถัง"],[1,[2.351,0.48,1.66],"กรวดรองก้นถัง","รองรับราก"],[0,[-1.94,0.656,3.37],"P3 · จากถัง 02","ป้อนน้ำเข้าถังแฝก"],[1,[5.79,0.656,3.37],"P4 · ไปถัง 04","ส่งไปถังซีเมนต์"]]],["04 ตรวจน้ำ","ถังซีเมนต์และจุดตรวจ B","พักน้ำหลังผ่านหญ้าแฝก เก็บค่าความขุ่นสัมพัทธ์ pH และอุณหภูมิก่อนเลือกทางออก","SEN0189 แสดงความขุ่นสัมพัทธ์  ·  การรายงานเป็น NTU ต้องสอบเทียบก่อน  ·  ค่าจำลองไม่ใช่ผลตรวจจริง",-0.31,0.38,[9.23,2.63,0.1],11.08,7.67,0,[[0,[6.793,5.223,1.23],"FM04 · น้ำเข้าถัง","หลังผ่านรากแฝก"],[0,[8.421,2.48,0.161],"หัววัดความขุ่น","SEN0189"],[0,[7.08,1.665,1.05],"ถังปูนซีเมนต์","พักน้ำเพื่อตรวจวัด"],[1,[9.45,4.918,-2.478],"LF03 และ LF04","แยกวงจรวัดและขับ"],[1,[10.301,2.47,0],"อุณหภูมิ","DS18B20"],[1,[9.362,2.35,0],"หัววัด pH","เก็บค่าทีละรอบ"],[1,[12.625,0.656,3.37],"P5 · ส่งไปคัดแยก","เดินเมื่อเปิด V1 หรือ V2"],[0,[5.79,0.656,3.37],"P4 · รับจากถัง 03","หยุดเมื่อพักตรวจ"]]],["05 คัดแยก","ปั๊มจ่าย P5 และปั๊มวนกลับ P1","เลือกผลจำลองด้านล่างเพื่อสลับเส้นทาง ผ่านเกณฑ์เข้าถังพัก แยกน้ำรอบำบัดซ้ำไปอีกถัง","P1 อยู่ในถังรอบำบัดซ้ำเพียงจุดเดียว  ·  ท่อสีส้มกลับเข้าถัง 02 โดยตรง",-0.33,0.82,[13.05,2.38,-0.24],14.8,12.45,0,[[0,[9.38,4.609,-2.44],"LF03 / LF04","ควบคุมวาล์วและปั๊ม"],[0,[13.031,4.662,0],"ท่อแยก","ปิดทั้งคู่เมื่อรอตรวจ"],[0,[13.866,5.018,2.497],"V1 · ผ่านเกณฑ์","แยกเข้าถังพัก"],[1,[16.58,4.57,-5.26],"ท่อส่งกลับถัง 02","ไหลออกจาก P1"],[1,[13.866,5.018,-2.497],"V2 · ไม่ผ่าน","แยกไปรอบำบัดซ้ำ"],[1,[16.601,0.73,-2.39],"P1 · ปั๊มจุ่ม 12 V","สูบกลับเมื่อพร้อม"],[1,[15.745,0.889,2.431],"ถังพักน้ำผ่านเกณฑ์","รอยืนยันการใช้"],[0,[12.625,0.656,3.37],"P5 · จากถังซีเมนต์","เปิดทีละทาง"]]],["ทางวนกลับ","วงจรกรองซ้ำ","P1 ส่งน้ำกลับผ่าน FM05 ไปถัง 02 จากนั้นใช้ P3 และ P4 ส่งน้ำไปผ่านรากแฝกและตรวจซ้ำ","แนวท่อสีส้มพาดหลังระบบ  ·  เส้นทางวนกลับข้ามถังดักไขมัน",-0.102,1.26,[5.087,2.32,-0.91],28.98,15.1,0,[[0,[-5.595,4.57,-5.57],"ท่อกลับถัง 02","กลับเข้าชั้นกรอง"],[0,[-5.46,3.9,0.07],"02 · ทรายและกรวด","กรองซ้ำจากด้านบน"],[0,[1.9,3.9,0],"03 · หญ้าแฝก","ผ่านรากอีกครั้ง"],[1,[4.781,5.12,-5.57],"FM05 · น้ำวนกลับ","วัดน้ำที่ P1 ส่งกลับ"],[1,[16.602,0.87,-2.389],"P1 · ถังรอบำบัดซ้ำ","สูบกลับเข้าถัง 02"],[1,[9.264,3.548,0],"04 · ถังซีเมนต์","ตรวจความขุ่นซ้ำ"]]],["รางน้ำมัน","จานหมุนและรางลำเลียงด้านหลัง","ใบปาดรีดน้ำมันจากผิวจานให้ไหลตามรางลงถังเก็บแยก","M1 ขับจานแยกไขมัน  ·  รางลาดไปยังถังเก็บด้านหลัง  ·  P2 ส่งเฉพาะน้ำจากหลังแผ่นกั้น",-2.38,0.57,[-13.794,2.755416666666667,-1.945],11.83,7.77,0,[[0,[-13.766,4.4978125,-1.1426875],"ใบปาดน้ำมัน","ประกบผิวจาน"],[0,[-13.766,4.2546875,-2.7473125000000005],"รางสเตนเลส","ลาดออกทางด้านหลัง"],[0,[-13.766,1.0778541666666668,-4.651791666666667],"ถังเก็บน้ำมัน","แยกออกไปเทได้"],[1,[-13.836,4.635583333333333,-0.2836458333333333],"จานหมุน","จุ่มขอบล่างในไขมัน"],[1,[-14.046,3.9953541666666665,-1.3371875],"แผ่นกันน้ำกระเด็น","ใต้ชุดใบปาด"],[1,[-17.644,3.9710416666666677,-1.9531041666666669],"กล่องวัดค่า LF01","ติดตั้งนอกถัง"]]]];
 let mode=0,running=true;
-const feedback=['V1 และ V2 ปิด  ·  P1 หยุด  ·  พักน้ำเพื่อตรวจ','V1 เปิด  ·  V2 ปิด  ·  P1 หยุด  →  ถังพักน้ำผ่านเกณฑ์','V1 ปิด  ·  V2 เปิด  ·  P1 หยุด  →  ถังรอบำบัดซ้ำ','V1 และ V2 ปิด  ·  P1 ทำงาน  →  ถังกรอง 02'];
+const feedback=['พักตรวจ · หยุดทุกปั๊ม ปิด V1 และ V2','P5 → เปิดเฉพาะ V1 เข้าถังพักน้ำผ่านเกณฑ์','P5 → เปิดเฉพาะ V2 เข้าถังรอกรองซ้ำ','P1 → กลับเข้าถัง 02 · ปิด V1 และ V2','P2 → ส่งน้ำหลังดักไขมันขึ้นชั้นกรอง','P3 → สูบจากใต้ชั้นกรวดไปถังหญ้าแฝก','P4 → ส่งน้ำจากถังแฝกไปถังซีเมนต์'];
 function setMode(m){
  mode=m; $('#state').textContent=feedback[m];
  for(const b of document.querySelectorAll('[data-mode]')){let on=+b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
 }
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{setMode(+b.dataset.mode);if(page!==0&&page!==4&&page!==5&&page!==6)reset(0);else draw()};
-setMode(Math.max(0,Math.min(3,Number(params.get('route'))||0)));
-const baseRoute=[
-[[-19.94,10.48,.455],[-16.064,10.48,.455],[-16.064,9.477,.455]],
-[[-10.94,7.903,.91],[-10.94,8.99,.91],[-5.46,8.99,.91],[-5.46,8.33,.91]],
-[[-5.36,4.625,.57],[-.21,4.625,.57],[-.21,4.09,.57]],
-[[4.116,3.17,1.23],[4.116,4.029,1.23],[7.987,4.029,1.23],[7.987,3.35,1.23]]
-];
+
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{setMode(+b.dataset.mode);wireFlow=true;if(![0,...[[4,5],[4,5],[4,5],[2,5,6],[1,2],[2,3],[3,4]][mode]].includes(page))reset(0);else draw()};
+let initMode=Number(params.get('route')??4);
+setMode(Number.isInteger(initMode)&&initMode>=0&&initMode<=6?initMode:4);
 function flowSVG(project,W,H,small){
  let markup='';
  const track=(points,c,alpha=1)=>{
@@ -450,27 +461,31 @@ function flowSVG(project,W,H,small){
  let w=small?2.5:Math.min(W*.0041,5.7);
  markup+='<g opacity="'+alpha+'"><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/><polyline class="pulse '+(running?'':'pause')+'" points="'+pts+'" fill="none" stroke="#f8ffed" stroke-width="'+(w*.62)+'" stroke-linecap="round" stroke-linejoin="round"/></g>'
  };
+
+ const active=[0,5,5,1,2,3,4][mode];
  if(!drag&&wireFlow){
- if(page!==7&&page!==5)baseRoute.forEach((r,i)=>{if((page===0||page===i||page===i+1||page===6&&i>=2)&&!(mode===3&&i<2)&&!(page===6&&i<2))track(page===2&&i===1?[[-9.01,8.99,.91],...r.slice(2)]:page===3&&i===2?[[-2.82,4.625,.57],...r.slice(1)]:r,'#137ba7')});
  if([0,1,7].includes(page))track([t1([-.38,5.55,-1.64]),t1([-.38,5.01,-4.77]),t1([-.38,3.37,-4.77])],'#d5891d');
- if([0,4,5,6].includes(page)&&[1,2].includes(mode))track([[11.67,1.86,0],...branches[mode-1]],mode===1?'#00815e':'#df611b');
+ if(active>1&&[0,active-1,active].includes(page))track(flowPaths[active],'#137ba7');
+ if([0,4,5].includes(page)&&[1,2].includes(mode))track(branches[mode-1],mode===1?'#00815e':'#df611b');
  if(mode===3&&[0,2,5,6].includes(page))track(page===2?loop.slice(3):page===5?loop.slice(0,3):loop,'#db5f16');
- if([0,2,6].includes(page))track([[-5.46,7.905,2.145],[-5.46,4.58,2.145]],'#137ba7',.78);
- if([0,3,6].includes(page))track([[-.19,3.5,1.71],[4.11,3.5,1.71]],'#137ba7',.84);
- 
+ if([0,2].includes(page)&&[1,2].includes(active))track([[-5.46,3.86,2.145],[-5.46,.5,2.145]],'#137ba7',.78);
+ if([0,3].includes(page)&&active===3)track([[-.19,2.7,1.71],[4.11,1.42,1.71]],'#137ba7',.84);
  }
  if(page===0&&labels&&!drag){
- let pts=[[-13.5,6.45,2.22],[-5.42,4.3,2.18],[1.92,2.13,2.25],[9.28,1.08,2.38],[15.55,.25,4.21]];
+ let pts=[[-13.5,.38,2.25],[-5.42,.19,2.18],[1.92,.2,2.26],[9.28,.19,2.35],[15.55,.25,4.21]];
  let names=['01   ดักไขมัน','02   ชั้นกรอง','03   หญ้าแฝก','04   ตรวจน้ำ','05   คัดแยก'];
  pts.forEach((p,i)=>{
  const [x,y]=project(p),tx=small?(i+.5)*W/5:W*(.115+i*.1925),ty=small?H*.829:H*.864;
  let f=small?Math.min(11,W/37):Math.max(12,Math.min(W*.014,H*.033)),r=small?W*.093:f*3.88;
  markup+='<g data-jump="'+(i+1)+'" role="button" tabindex="0" style="cursor:pointer;pointer-events:all"><path d="M'+x+' '+y+' L'+tx+' '+(ty-f*.62)+'" stroke="#337669" stroke-width="1.2"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#125d55" stroke="white"/><rect x="'+(tx-r)+'" y="'+(ty-f*1.09)+'" width="'+2*r+'" height="'+(f*1.96)+'" rx="'+(f*.47)+'" fill="#104e46"/><text text-anchor="middle" x="'+tx+'" y="'+(ty+f*.23)+'" fill="#fff" font-size="'+f+'" font-weight="650">'+(small?names[i].slice(5):names[i])+'</text></g>'
  });
- if(elev>0&&zoom<1.3&&Math.abs(yaw+.22)<.43){
+ if(elev>=0&&zoom<1.3&&Math.abs(yaw+.22)<.43){
  const tag=(p,t,c,dy=0)=>{let [x,y]=project(p),f=small?9:Math.max(11,Math.min(H*.024,W*.012));return '<text x="'+x+'" y="'+(y+dy*f)+'" font-size="'+f+'" font-weight="700" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke" fill="'+c+'">'+t+'</text>'};
- markup+=tag([15.68,2.21,-2.49],'V2 · P1','#a44c15',-1)+tag([15.69,1.34,2.5],'V1','#056a4c',-1);
- if(!small)[[-19.05,11.05,.45],[-8.87,9.56,.91],[-1.98,5.233,.57],[5.84,4.59,1.23]].forEach((p,i)=>markup+=tag(p,'FM0'+(i+1),'#135a71',-1.33));
+ if(elev<.01&&!small)markup+='<line x1="'+project([-20,0,0])[0]+'" y1="'+project([0,0,0])[1]+'" x2="'+project([18,0,0])[0]+'" y2="'+project([0,0,0])[1]+'" stroke="#007970" stroke-width="2" stroke-dasharray="7 5"/>';
+ markup+=tag([16.58,5.18,-2.49],small?'P1':elev===0?'P1 · ถังหลัง':'P1 · วนกลับ','#a44c15',-1.18);
+ for(let i=2;i<=5;i++)markup+=tag([pumps[i][0],.33,3.42],'P'+i,i===active?'#0075ac':'#153e4c',small?1.67:1.9);
+ if(!small)[[-19.16,5.23,.527],[-7.407,5.22,.91],[-1.178,5.22,.07],[6.793,5.223,1.23],[4.781,5.12,-5.57]].forEach((p,i)=>markup+=tag(p,'FM0'+(i+1),i===4?'#994b15':'#135a71',i===4&&elev<.1?-2.8:-1.17));
+
  }}
  return markup
 }
@@ -481,7 +496,7 @@ function renderCPU(canvas,project,dir,visible,lid,ratio){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d'),out=ctx.createImageData(w,h),buf=out.data,depth=new Float32Array(w*h).fill(-Infinity);
  for(let trans of [false,true])for(let m of meshes){
  if(!visible(m.code)||((m.mat[2]||1)<1)!==trans)continue;
- let alpha=(m.mat[2]||1)*(m.m==='fill'?.78:1),v=m.v,rgb=m.rgb,lift=m.code===22?(lid===2?5.964:4.949):0;
+ let alpha=(m.mat[2]||1)*(m.m==='fill'?.78:1),v=m.v,rgb=m.rgb,lift=m.code===22?(lid===2?6.904:5.73):0;
  for(let k=0;k<v.length;k+=18){
  let p=[],ds=[];
  for(let j=k;j<k+18;j+=6){let pos=[v[j],v[j+1]+lift,v[j+2]];p.push(project(pos).map(e=>e*ratio));ds.push(dot(pos,dir))}
@@ -507,7 +522,7 @@ function renderCPU(canvas,project,dir,visible,lid,ratio){
 let page=0,zoom=1,yaw,elev,lid,cut,wire,liquid,labels=true,drag=false;
 const nav=$('nav');data.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p[0];b.onclick=()=>reset(i);nav.appendChild(b)});
 function reset(i){
- page=i;let d=data[i];zoom=1;yaw=d[4];elev=d[5];lid=d[9];if(i===6)setMode(3);cut=i!==7;liquid=wire=labels=true;
+ page=i;let d=data[i];zoom=1;yaw=d[4];elev=d[5];lid=d[9];if(i===6)setMode(3);else if(i===7)setMode(0);else if(i===5&&mode>=4)setMode(0);else if(i>=1&&i<=4&&!([[],[4],[3,4,5],[5,6],[0,1,2,6]][i].includes(mode)))setMode([4,4,5,6,0][i]);cut=i!==7;liquid=wire=labels=true;
  $('#page').textContent=i===0?'3D':i<6?'0'+i:i===6?'P1':'M1';$('#heading').textContent=d[1];$('#desc').textContent=d[2];$('#legend').textContent=d[3];[...nav.children].forEach((b,j)=>b.classList.toggle('on',i==j));draw()
 }
 function draw(){
@@ -524,14 +539,15 @@ for(let [k,x] of Object.entries({right,up,dir,origin:center}))gl.uniform3fv(unif
 gl.uniform2f(uniforms.sc,2*scale/W,2*scale/H);gl.uniform2f(uniforms.pan,0,1-2*ty/H);
 }
 const visible=n=>{
- if(cut&&[2,41,53,64,77,78].includes(n)||!liquid&&[4,5,6,7,28,47,54,65,79].includes(n)||!wire&&[20,21,70,83].includes(n)||!lid&&[22,30].includes(n))return false;
+ if(cut&&[2,41,53,64,77,78].includes(n)||!liquid&&[4,5,6,7,28,47,54,65,79].includes(n)||!wire&&([20,21,70,83].includes(n)||n>=112)||!lid&&[22,30].includes(n))return false;
+ let p=(n>=92&&n<=95||n>=102&&n<=105||n>=112&&n<=115)?n%10:0;
  if(page===0)return true;
- if(page===1||page===7)return n<=31||[33,34,35,36].includes(n);
- if(page===2)return (n>=35&&n<=51)||n===88;
- if(page===3)return n>=50&&n<=61||n===85;
- if(page===4)return n>=60&&n<=74;
- if(page===5)return (n>=62&&n<=83&&n!==82)||n===89;
- return n>=40&&n!==85
+ if(page===1||page===7)return n<=31||[33,34,36].includes(n)||p===2;
+ if(page===2)return n>=36&&n<=51||n===88||p===2||p===3;
+ if(page===3)return n>=50&&n<=61||n===85||p===3||p===4;
+ if(page===4)return n>=60&&n<=74||p===4||p===5;
+ if(page===5)return n>=62&&n<=83&&n!==82||n===89||p===5;
+ return n>=40&&n!==85&&p!==2
 };
 if(!gl)renderCPU(cv,project,dir,visible,lid,dpr);else for(let trans of [false,true]){
  gl.depthMask(!trans);
@@ -539,7 +555,7 @@ if(!gl)renderCPU(cv,project,dir,visible,lid,dpr);else for(let trans of [false,tr
  if(!visible(m.code)||((m.mat[2]||1)<1)!==trans)continue;
  gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);for(let i=0;i<2;i++){gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i);gl.enableVertexAttribArray(i)}
  gl.uniform4f(uniforms.color,...m.rgb,(m.mat[2]||1)*(m.m==='fill'?.93:1));gl.uniform1f(uniforms.metal,m.mat[1]);
- gl.uniform3f(uniforms.offset,0,m.code===22?(lid===2?5.964:4.949):0,0);gl.drawArrays(gl.TRIANGLES,0,m.count);
+ gl.uniform3f(uniforms.offset,0,m.code===22?(lid===2?6.904:5.73):0,0);gl.drawArrays(gl.TRIANGLES,0,m.count);
  }}
 const F=small?11:Math.min(W*.0144,H*.0265),pad=small?9:W*.032,span=small?.148*W:W*.175;
 svg.setAttribute('viewBox','0 0 '+W+' '+H);let markup=flowSVG(project,W,H,small);
@@ -559,14 +575,15 @@ if(labels&&!drag&&page!==0){
 svg.innerHTML=markup;
  if(page===0)svg.querySelectorAll?.('[data-jump]').forEach(b=>{b.onclick=()=>reset(+b.dataset.jump);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reset(+b.dataset.jump)}}});
 
-$('#lid').hidden=![0,1,7].includes(page);$('#wire').hidden=![0,1,3,4,5,6,7].includes(page);
+$('#front').setAttribute('aria-pressed',String(page===0&&yaw===0&&elev===0));$('#lid').hidden=![0,1,7].includes(page);$('#wire').hidden=false;
 $('#flows').setAttribute('aria-pressed',String(wireFlow));
 $('#lid').textContent=['แสดงฝา','ยกฝา','ซ่อนฝา'][lid];
 $('#cut').textContent=cut?'ปิดผนัง':'เปิดผนัง';
 for(let [key,value] of Object.entries({lid:!!lid,cut,wire,liquid,labels}))$('#'+key).setAttribute('aria-pressed',String(value));
 }
+$('#front').onclick=()=>{if(page===0&&yaw===0&&elev===0)reset(0);else{reset(0);yaw=0;elev=0;draw()}};
 $('#flows').onclick=()=>{wireFlow=!wireFlow;draw()};
-$('#download').onclick=()=>{let a=document.createElement('a'),blob=new Blob([packGLB()],{type:'model/gltf-binary'});a.href=URL.createObjectURL(blob);a.download='Living-Filter-System.glb';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+$('#download').onclick=()=>{let a=document.createElement('a'),blob=new Blob([packGLB()],{type:'model/gltf-binary'});a.href=URL.createObjectURL(blob);a.download='Living-Filter-Level.glb';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
 $('#lid').onclick=()=>{lid=(lid+1)%3;draw()};$('#cut').onclick=()=>{cut=!cut;draw()};$('#wire').onclick=()=>{wire=!wire;draw()};$('#liquid').onclick=()=>{liquid=!liquid;draw()};$('#labels').onclick=()=>{labels=!labels;draw()};$('#reset').onclick=()=>reset(page);
 function magnify(n){zoom=Math.max(.55,Math.min(2.85,zoom*n));draw()}
 $('#plus').onclick=()=>magnify(1.15);$('#minus').onclick=()=>magnify(1/1.15);
@@ -578,4 +595,5 @@ cv.onpointerup=cv.onpointercancel=e=>{delete old[e.pointerId];drag=Object.keys(o
 cv.ondblclick=()=>reset(page);window.onresize=draw;
 reset(Math.max(0,Math.min(7,Math.max(0,Math.floor(Number(params.get('page'))||0)))));
 
+if(params.get('view')==='front')$('#front').onclick();
 </script></body></html>
